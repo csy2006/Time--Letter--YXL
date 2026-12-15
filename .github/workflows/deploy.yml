@@ -1,0 +1,43 @@
+name: Deploy letter to GitHub Pages
+
+# 只在该分支收到 push 或手动触发时部署；PR 不部署、不接触任何凭据
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 默认最小权限，部署所需的额外权限只在 deploy job 内授予
+permissions:
+  contents: read
+
+# 同一分组的新运行会取消尚未完成的旧运行
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # 站点文件就在仓库根目录
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

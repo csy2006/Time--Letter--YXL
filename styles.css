@@ -1,0 +1,352 @@
+/* ============================================================
+   主题变量：淡黄白羊皮纸色系（无红色），换配色只改这里
+   ============================================================ */
+:root {
+  --bg-1: #fbf7ea;          /* 背景：淡黄白 */
+  --bg-2: #f0e6cc;          /* 背景：浅奶黄 */
+  --env-front: #e6d3a3;     /* 信封前袋：浅牛皮黄 */
+  --env-front-2: #d4bb85;
+  --env-back: #f5e9c8;      /* 信封背面：更浅的黄 */
+  --env-flap: #ecdbb0;      /* 信封翻盖 */
+  --seal: #9a7b3f;          /* 印章/标题：暖褐金 */
+  --paper: #fffdf5;         /* 信纸：近白带暖 */
+  --ink: #4a3c26;           /* 墨色：深褐 */
+  --ink-soft: #7a6849;      /* 柔和墨 */
+  --gold: #c9a24d;          /* 装饰金 */
+  --gold-bright: #997224;   /* 提示卡片上的深金，浅底可读 */
+  --radius: 16px;
+  --mail-width: min(88vw, 380px);
+  --env-height: clamp(170px, 46vw, 200px);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #fffefa 0%, transparent 60%),
+    linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   页面布局
+   ============================================================ */
+.scene {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 5vh, 40px);
+  padding: max(28px, env(safe-area-inset-top)) 16px
+           max(28px, env(safe-area-inset-bottom));
+}
+
+.mail {
+  position: relative;
+  width: var(--mail-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1200px;
+}
+
+/* ============================================================
+   信纸
+   ============================================================ */
+.letter {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(112px) scale(0.95);
+  transform-origin: bottom center;
+}
+
+.letter-paper {
+  position: relative;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(22px, 6vw, 30px) clamp(20px, 5.5vw, 28px);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px 6px 10px 10px;
+  box-shadow: 0 18px 40px rgba(110, 88, 45, 0.22),
+              inset 0 0 0 1px rgba(120, 96, 48, 0.1);
+}
+
+/* 信纸顶部装饰线 */
+.letter-paper::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin: 0 auto clamp(14px, 4vw, 20px);
+  border-radius: 3px;
+  background: var(--gold);
+  opacity: 0.6;
+}
+
+.letter-title {
+  margin: 0 0 clamp(12px, 3.5vw, 18px);
+  font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: clamp(19px, 5vw, 23px);
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.04em;
+  color: var(--seal);
+}
+
+.letter-body p {
+  margin: 0 0 0.85em;
+  font-size: clamp(14px, 3.8vw, 15.5px);
+  line-height: 1.9;
+  color: var(--ink);
+  text-align: justify;
+  word-break: break-word;
+  white-space: pre-wrap;   /* 保留原文里的空格停顿 */
+}
+
+.letter-body p:last-child { margin-bottom: 0; }
+
+.letter-sign {
+  margin: clamp(16px, 4vw, 22px) 0 0;
+  text-align: right;
+  font-size: clamp(13px, 3.5vw, 15px);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* ============================================================
+   信封
+   ============================================================ */
+.envelope {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: var(--env-height);
+  margin-top: -2px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 22px 24px rgba(110, 88, 45, 0.28));
+}
+
+.env-back,
+.env-front,
+.env-flap {
+  position: absolute;
+  inset: 0;
+}
+
+/* 信封背面 */
+.env-back {
+  background: linear-gradient(150deg, var(--env-back), #ecd9a8);
+  border-radius: 10px;
+}
+
+/* 信封前袋（下方三角口袋） */
+.env-front {
+  z-index: 2;
+  background: linear-gradient(160deg, var(--env-front), var(--env-front-2));
+  clip-path: polygon(0 100%, 50% 34%, 100% 100%);
+}
+
+/* 信封翻盖（上方三角，闭合时盖住） */
+.env-flap {
+  z-index: 3;
+  background: linear-gradient(160deg, var(--env-flap), var(--env-front-2));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  backface-visibility: hidden;
+}
+
+/* 蜡封装饰 */
+.env-seal {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 46%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: #fffdf0;
+  background: radial-gradient(circle at 35% 30%, #b08f4d, var(--seal));
+  box-shadow: 0 3px 8px rgba(100, 78, 38, 0.32),
+              inset 0 0 0 2px rgba(255, 250, 230, 0.6);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* ============================================================
+   开启动画：按顺序 翻盖 → 信纸抽出 → 文字/印章
+   由 body.is-animating 触发，JS 控制时序
+   ============================================================ */
+body.is-animating .env-flap {
+  animation: flap-open 0.75s cubic-bezier(.4, 0, .2, 1) 0.3s forwards;
+}
+
+body.is-animating .env-seal {
+  animation: seal-fade 0.45s ease 0.25s forwards;
+}
+
+body.is-animating .letter {
+  animation: letter-rise 0.95s cubic-bezier(.22, 1, .36, 1) 1.05s forwards;
+}
+
+body.is-animating.is-open .letter { z-index: 5; }
+body.is-animating.is-open .env-flap { z-index: 1; }
+
+@keyframes flap-open {
+  from { transform: rotateX(0deg); }
+  to   { transform: rotateX(-168deg); }
+}
+
+@keyframes seal-fade {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+}
+
+@keyframes letter-rise {
+  from { opacity: 0; transform: translateY(112px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ============================================================
+   未解锁遮罩：模糊下方内容 + 清晰提示卡片（淡黄白风格）
+   ============================================================ */
+.lock-overlay {
+  position: absolute;
+  inset: -14px;
+  z-index: 10;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(250, 244, 225, 0.55);
+  -webkit-backdrop-filter: blur(9px) saturate(0.9);
+  backdrop-filter: blur(9px) saturate(0.9);
+  transition: opacity 0.85s ease, visibility 0.85s ease;
+}
+
+/* 双保险：不支持 backdrop-filter 的设备也能糊住信纸文字 */
+body.is-locked .letter-paper { filter: blur(3px); }
+
+body.is-unlocked .lock-overlay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.is-unlocked .letter-paper { filter: none; }
+
+.lock-card {
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  padding: clamp(20px, 5.5vw, 28px) clamp(16px, 4.5vw, 22px);
+  border-radius: 16px;
+  background: rgba(255, 253, 244, 0.95);
+  border: 1px solid rgba(180, 150, 85, 0.45);
+  box-shadow: 0 16px 36px rgba(110, 88, 45, 0.2);
+  color: var(--ink);
+}
+
+.lock-title {
+  margin: 0 0 12px;
+  font-size: clamp(16px, 4.4vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--seal);
+}
+
+.lock-time {
+  margin: 0 0 10px;
+  font-size: clamp(13px, 3.6vw, 14px);
+  color: var(--gold-bright);
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.lock-countdown {
+  margin: 0 0 14px;
+  font-size: clamp(13px, 3.6vw, 14px);
+  color: var(--ink);
+}
+
+.lock-countdown strong {
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.lock-hint {
+  margin: 0;
+  font-size: clamp(11.5px, 3.2vw, 12.5px);
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   页脚提示
+   ============================================================ */
+.footer-tip {
+  margin: 0;
+  font-size: clamp(11px, 3vw, 12px);
+  color: rgba(90, 72, 42, 0.6);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   禁止复制：由 CONFIG.disableCopy 开启（body.no-copy）
+   ============================================================ */
+body.no-copy,
+body.no-copy * {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* iOS 长按不弹菜单 */
+}
+
+body.no-copy .letter-paper {
+  -webkit-overflow-scrolling: touch; /* 保留滚动，仍不可选中 */
+}
+
+/* ============================================================
+   窄屏微调
+   ============================================================ */
+@media (max-width: 340px) {
+  :root { --mail-width: 92vw; }
+  .lock-card { padding: 18px 14px; }
+}
+
+/* ============================================================
+   减少动态效果：直接呈现最终状态
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .env-flap { transform: rotateX(-168deg); z-index: 1; }
+  .env-seal { opacity: 0; }
+  .letter {
+    opacity: 1;
+    transform: none;
+    z-index: 5;
+  }
+  .lock-overlay { transition: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; }
+}
