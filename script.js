@@ -110,16 +110,32 @@ const CONFIG = {
     return `${days} 天 ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   }
 
-  // ---------- 启动拆信动画 ----------
-  function playOpeningAnimation() {
-    // 下一帧再加 class，确保浏览器已应用初始样式，动画才会真正播放
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document.body.classList.add("is-animating");
-      });
+  // ---------- 拆封 / 收封（可反复切换） ----------
+  // body.is-open 决定状态：加上=拆封并抽出信纸，移除=信纸缩回、翻盖合上
+  function openLetter() {
+    document.body.classList.add("is-open");
+  }
+
+  function closeLetter() {
+    document.body.classList.remove("is-open");
+  }
+
+  function bindMailInteraction() {
+    const envelope = $("envelope");
+    const foldBtn = $("foldBtn");
+    // 点信封拆封
+    envelope.addEventListener("click", openLetter);
+    envelope.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLetter();
+      }
     });
-    // 翻盖打开后提升信纸层级，避免被翻盖遮住
-    window.setTimeout(() => document.body.classList.add("is-open"), 1000);
+    // 点「收回信件」把信纸收回信封
+    foldBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeLetter();
+    });
   }
 
   // ---------- 解锁状态控制 ----------
@@ -166,7 +182,13 @@ const CONFIG = {
       if (!document.hidden) tick();
     });
 
-    playOpeningAnimation();
+    bindMailInteraction();
+    // 首屏自动拆封：下一帧再加 class，确保初始样式已应用、过渡才会播放
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!document.body.classList.contains("is-open")) openLetter();
+      });
+    });
   }
 
   if (document.readyState === "loading") {

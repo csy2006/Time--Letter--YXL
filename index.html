@@ -14,6 +14,7 @@
     <section class="mail" id="mail" aria-label="达斯你">
       <!-- 信纸：初始藏在信封后方，解锁动画启动后向上抽出 -->
       <article class="letter" id="letter">
+        <button class="fold-btn" id="foldBtn" type="button" aria-label="收回信件">⌃ 收回信件</button>
         <div class="letter-paper">
           <!-- 正文常驻信纸内：锁定时模糊作背景，解锁后清晰可读 -->
           <div class="letter-content" id="letterContent" aria-hidden="true">
@@ -32,7 +33,7 @@
       </article>
 
       <!-- 信封：背面 + 前袋 + 翻盖 -->
-      <div class="envelope" id="envelope" aria-hidden="true">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="点击拆开信封">
         <div class="env-back"></div>
         <div class="env-front"></div>
         <div class="env-flap"></div>

@@ -70,6 +70,7 @@ body {
   opacity: 0;
   transform: translateY(112px) scale(0.95);
   transform-origin: bottom center;
+  transition: opacity 0.5s ease, transform 0.85s cubic-bezier(.22, 1, .36, 1);
 }
 
 .letter-paper {
@@ -195,38 +196,49 @@ body {
 }
 
 /* ============================================================
-   开启动画：按顺序 翻盖 → 信纸抽出 → 文字/印章
-   由 body.is-animating 触发，JS 控制时序
+   拆封 / 收封：由 body.is-open 状态驱动，transition 可正反播放
+   拆封顺序：翻盖打开 → 信纸抽出；收封时原路返回。
    ============================================================ */
-body.is-animating .env-flap {
-  animation: flap-open 0.75s cubic-bezier(.4, 0, .2, 1) 0.3s forwards;
+.env-flap { transition: transform 0.7s cubic-bezier(.4, 0, .2, 1) 0.2s; }
+.env-seal { transition: opacity 0.35s ease 0.15s, transform 0.35s ease 0.15s; }
+
+body.is-open .env-flap {
+  transform: rotateX(-168deg);
+  z-index: 1;
+}
+body.is-open .env-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+}
+body.is-open .letter {
+  z-index: 5;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.5s ease 0.9s, transform 0.85s cubic-bezier(.22, 1, .36, 1) 0.75s;
 }
 
-body.is-animating .env-seal {
-  animation: seal-fade 0.45s ease 0.25s forwards;
+/* 收起按钮：拆封后浮在信纸上方 */
+.fold-btn {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: -38px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border: 1px solid rgba(154, 123, 63, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 253, 245, 0.9);
+  color: var(--seal);
+  font-size: clamp(11px, 3vw, 12.5px);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease 1.4s;
+  -webkit-tap-highlight-color: transparent;
 }
-
-body.is-animating .letter {
-  animation: letter-rise 0.95s cubic-bezier(.22, 1, .36, 1) 1.05s forwards;
-}
-
-body.is-animating.is-open .letter { z-index: 5; }
-body.is-animating.is-open .env-flap { z-index: 1; }
-
-@keyframes flap-open {
-  from { transform: rotateX(0deg); }
-  to   { transform: rotateX(-168deg); }
-}
-
-@keyframes seal-fade {
-  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  to   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
-}
-
-@keyframes letter-rise {
-  from { opacity: 0; transform: translateY(112px) scale(0.95); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
+.fold-btn:active { background: rgba(240, 230, 204, 0.95); }
+body.is-open .fold-btn { opacity: 1; pointer-events: auto; }
 
 /* ============================================================
    锁定态：正文留在信纸内、做模糊背景；提示浮在其上
@@ -350,12 +362,10 @@ body.no-copy .letter-paper {
    减少动态效果：直接呈现最终状态
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  .env-flap { transform: rotateX(-168deg); z-index: 1; }
-  .env-seal { opacity: 0; }
-  .letter {
-    opacity: 1;
-    transform: none;
-    z-index: 5;
+  /* 不做补间，直接切到状态类对应的展开/收合终态，收封仍可用 */
+  .env-flap, .env-seal, .letter, .fold-btn {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
   *, *::before, *::after { animation-duration: 0.01ms !important; }
 }
