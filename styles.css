@@ -226,45 +226,22 @@ body.is-animating.is-open .env-flap { z-index: 1; }
 }
 
 /* ============================================================
-   未解锁遮罩：模糊下方内容 + 清晰提示卡片（淡黄白风格）
+   锁定态：提示直接写在信纸上，信封不受任何遮罩影响（保持清晰）
+   ------------------------------------------------------------
+   正文默认隐藏；解锁后正文显示、提示隐藏。
+   信纸本身不模糊，也不再使用覆盖整个 mail 的 backdrop 遮罩。
    ============================================================ */
-.lock-overlay {
-  position: absolute;
-  inset: -14px;
-  z-index: 10;
-  border-radius: 22px;
+.letter-content { display: none; }
+body.is-unlocked .letter-content { display: block; }
+
+.letter-lock {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  padding: 16px;
-  background: rgba(250, 244, 225, 0.55);
-  -webkit-backdrop-filter: blur(9px) saturate(0.9);
-  backdrop-filter: blur(9px) saturate(0.9);
-  transition: opacity 0.85s ease, visibility 0.85s ease;
-}
-
-/* 双保险：不支持 backdrop-filter 的设备也能糊住信纸文字 */
-body.is-locked .letter-paper { filter: blur(3px); }
-
-body.is-unlocked .lock-overlay {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-body.is-unlocked .letter-paper { filter: none; }
-
-.lock-card {
-  width: 100%;
-  max-width: 320px;
+  min-height: clamp(190px, 32vh, 260px);
   text-align: center;
-  padding: clamp(20px, 5.5vw, 28px) clamp(16px, 4.5vw, 22px);
-  border-radius: 16px;
-  background: rgba(255, 253, 244, 0.95);
-  border: 1px solid rgba(180, 150, 85, 0.45);
-  box-shadow: 0 16px 36px rgba(110, 88, 45, 0.2);
-  color: var(--ink);
 }
+body.is-unlocked .letter-lock { display: none; }
 
 .lock-title {
   margin: 0 0 12px;
@@ -333,7 +310,6 @@ body.no-copy .letter-paper {
    ============================================================ */
 @media (max-width: 340px) {
   :root { --mail-width: 92vw; }
-  .lock-card { padding: 18px 14px; }
 }
 
 /* ============================================================
@@ -347,6 +323,5 @@ body.no-copy .letter-paper {
     transform: none;
     z-index: 5;
   }
-  .lock-overlay { transition: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; }
 }

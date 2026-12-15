@@ -15,9 +15,18 @@
       <!-- 信纸：初始藏在信封后方，解锁动画启动后向上抽出 -->
       <article class="letter" id="letter">
         <div class="letter-paper">
-          <h1 class="letter-title" id="letterTitle"></h1>
-          <div class="letter-body" id="letterBody"></div>
-          <p class="letter-sign" id="letterSign"></p>
+          <!-- 未解锁：提示直接写在信纸上；解锁后：显示正文 -->
+          <div class="letter-lock" id="letterLock" role="status" aria-live="polite">
+            <p class="lock-title">这封信还没到拆开的时间</p>
+            <p class="lock-time" id="lockTime"></p>
+            <p class="lock-countdown">还有 <strong id="lockCountdown"></strong></p>
+            <p class="lock-hint">时间一到会自动解锁，保持页面打开或稍后重新打开即可。</p>
+          </div>
+          <div class="letter-content">
+            <h1 class="letter-title" id="letterTitle"></h1>
+            <div class="letter-body" id="letterBody"></div>
+            <p class="letter-sign" id="letterSign"></p>
+          </div>
         </div>
       </article>
 
@@ -29,15 +38,6 @@
         <div class="env-seal">✦</div>
       </div>
 
-      <!-- 未解锁时的模糊遮罩与提示 -->
-      <div class="lock-overlay" id="lockOverlay" role="status" aria-live="polite">
-        <div class="lock-card">
-          <p class="lock-title">这封信还没到拆开的时间</p>
-          <p class="lock-time" id="lockTime"></p>
-          <p class="lock-countdown">还有 <strong id="lockCountdown"></strong></p>
-          <p class="lock-hint">时间一到会自动解锁，保持页面打开或稍后重新打开即可。</p>
-        </div>
-      </div>
     </section>
 
     <p class="footer-tip" id="footerTip"></p>
