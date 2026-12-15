@@ -35,7 +35,7 @@ const CONFIG = {
   // 是否禁止访客复制 / 长按选中信件文字（true = 禁止）
   disableCopy: true,
 
-  footerNote: "解锁时间按你设备的本地时间计算 · 每年 12 月 24 日 23:00"
+  footerNote: "解锁时间按本地时间计算 · 12 月 24 日 23:00"
 };
 
 /* ================================================================
@@ -163,7 +163,7 @@ const CONFIG = {
     // 本地预览用：?preview=unlocked 看解锁效果，?preview=locked 看遮罩效果
     const preview = new URLSearchParams(location.search).get("preview");
 
-    $("lockTime").textContent = `可查看时间：${formatUnlockTime(unlockDate)}（本地时间）`;
+    $("lockTime").textContent = `可查看时间：${formatUnlockTime(unlockDate)}`;
 
     function tick() {
       const diff = unlockDate.getTime() - Date.now();
