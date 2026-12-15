@@ -29,6 +29,9 @@ const CONFIG = {
     second: 0
   },
 
+  // true = 跳过时间判断，直接显示正文（调试/预览用；想按时解锁改回 false）
+  forceUnlock: true,
+
   // 是否禁止访客复制 / 长按选中信件文字（true = 禁止）
   disableCopy: true,
 
@@ -148,7 +151,7 @@ const CONFIG = {
 
     function tick() {
       const diff = unlockDate.getTime() - Date.now();
-      if (preview === "unlocked" || diff <= 0) {
+      if (preview === "unlocked" || CONFIG.forceUnlock || diff <= 0) {
         unlock();
       } else {
         $("lockCountdown").textContent = formatCountdown(diff);
