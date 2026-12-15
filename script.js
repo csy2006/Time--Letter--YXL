@@ -7,7 +7,7 @@
  * ================================================================ */
 const CONFIG = {
   letter: {
-    title: "致 yxl",
+    title: "",
     paragraphs: [
       "对  我又开始性感了  平安夜快乐呢  嗯  记得吃苹果。今天还是我迈入二开头的倒数第二天，虽然我还是小孩，嗯，但我还是好伤心，算了，不说这个",
       "你知道吧  今天（平安夜）是认识你的第130天，嗯，挺长了。我大一的时候还不认识你，那时我还是迫于压力才去加你们两的，以为说会和我大一团学那边部门的人一样，又是冷冰冰的，有任务了才联系。所以我加你后发给你的第二句话就是以后相互帮忙咯～嗯  然后就不知道怎么的  和你一直聊到了现在  你自己且聊且珍惜吧，哪天你要是抛弃我了，我就达斯你！",
@@ -47,7 +47,9 @@ const CONFIG = {
   // ---------- 渲染信件文字 ----------
   function renderLetter() {
     const { title, paragraphs, signature } = CONFIG.letter;
-    $("letterTitle").textContent = title || "";
+    const titleEl = $("letterTitle");
+    titleEl.textContent = title || "";
+    titleEl.style.display = title ? "" : "none";
 
     const body = $("letterBody");
     body.replaceChildren();
