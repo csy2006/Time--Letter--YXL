@@ -189,7 +189,6 @@ body.is-open .fold-line { opacity: 1; pointer-events: auto; }
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
   transform: rotateX(0deg);
-  backface-visibility: hidden;
 }
 
 /* 蜡封装饰 */
