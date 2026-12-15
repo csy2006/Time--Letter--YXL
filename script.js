@@ -33,9 +33,7 @@ const CONFIG = {
   forceUnlock: false,
 
   // 是否禁止访客复制 / 长按选中信件文字（true = 禁止）
-  disableCopy: true,
-
-  footerNote: "解锁时间按本地时间计算 · 12 月 24 日 23:00"
+  disableCopy: true
 };
 
 /* ================================================================
@@ -65,7 +63,6 @@ const CONFIG = {
     const sign = $("letterSign");
     sign.textContent = signature || "";
     sign.style.display = signature ? "" : "none";
-    $("footerTip").textContent = CONFIG.footerNote || "";
   }
 
   // ---------- 禁止复制 / 长按选中 ----------
