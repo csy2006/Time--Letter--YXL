@@ -68,7 +68,7 @@ body {
   z-index: 1;
   width: 92%;              /* 略窄于信封，露出两侧信封边缘 */
   opacity: 0;
-  transform: translateY(112px) scale(0.95);
+  transform: translateY(240px) scale(0.95);
   transform-origin: bottom center;
   transition: opacity 0.5s ease, transform 0.85s cubic-bezier(.22, 1, .36, 1);
 }
@@ -108,15 +108,18 @@ body {
 }
 .fold-line-bar {
   display: block;
-  width: 44px;
-  height: 3px;
-  margin: 0 auto;
-  border-radius: 3px;
+  width: 34px;             /* 左右拉宽的实心倒三角 */
+  height: 11px;
+  margin: 0 auto clamp(2px, 1vw, 4px);
   background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   opacity: 0.6;
-  transition: opacity 0.2s ease, width 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.fold-line:active .fold-line-bar { opacity: 1; width: 56px; }
+.fold-line:active .fold-line-bar {
+  opacity: 1;
+  transform: translateY(2px);
+}
 body.is-open .fold-line { opacity: 1; pointer-events: auto; }
 
 .letter-title {
@@ -227,9 +230,9 @@ body.is-open .env-seal {
   transform: translate(-50%, -50%) scale(0.6);
 }
 body.is-open .letter {
-  z-index: 5;
+  z-index: 1;              /* 低于信封(2)，让前袋三角盖住插入的信纸底部 */
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(calc(var(--env-height) * 0.62)) scale(1);  /* 下移插进信封至三角中线 */
   transition: opacity 0.5s ease 0.9s, transform 0.85s cubic-bezier(.22, 1, .36, 1) 0.75s;
 }
 
