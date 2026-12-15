@@ -128,6 +128,8 @@ const CONFIG = {
     unlocked = true;
     document.body.classList.remove("is-locked");
     document.body.classList.add("is-unlocked");
+    const content = $("letterContent");
+    if (content) content.removeAttribute("aria-hidden");
     if (timer !== null) {
       clearInterval(timer);
       timer = null;

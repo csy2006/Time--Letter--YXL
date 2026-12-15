@@ -15,17 +15,18 @@
       <!-- 信纸：初始藏在信封后方，解锁动画启动后向上抽出 -->
       <article class="letter" id="letter">
         <div class="letter-paper">
-          <!-- 未解锁：提示直接写在信纸上；解锁后：显示正文 -->
+          <!-- 正文常驻信纸内：锁定时模糊作背景，解锁后清晰可读 -->
+          <div class="letter-content" id="letterContent" aria-hidden="true">
+            <h1 class="letter-title" id="letterTitle"></h1>
+            <div class="letter-body" id="letterBody"></div>
+            <p class="letter-sign" id="letterSign"></p>
+          </div>
+          <!-- 锁定提示浮在模糊正文之上 -->
           <div class="letter-lock" id="letterLock" role="status" aria-live="polite">
             <p class="lock-title">还没到时间，达斯你达斯你</p>
             <p class="lock-time" id="lockTime"></p>
             <p class="lock-countdown">还有 <strong id="lockCountdown"></strong></p>
             <p class="lock-hint">时间一到会自动解锁，保持页面打开或稍后重新打开即可。</p>
-          </div>
-          <div class="letter-content">
-            <h1 class="letter-title" id="letterTitle"></h1>
-            <div class="letter-body" id="letterBody"></div>
-            <p class="letter-sign" id="letterSign"></p>
           </div>
         </div>
       </article>

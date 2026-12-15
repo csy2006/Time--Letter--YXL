@@ -74,8 +74,11 @@ body {
 
 .letter-paper {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   max-height: min(60vh, 520px);
   overflow-y: auto;
+  overflow-x: hidden;          /* 模糊滤镜不产生横向滚动/溢出 */
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: clamp(22px, 6vw, 30px) clamp(20px, 5.5vw, 28px);
@@ -226,22 +229,53 @@ body.is-animating.is-open .env-flap { z-index: 1; }
 }
 
 /* ============================================================
-   锁定态：提示直接写在信纸上，信封不受任何遮罩影响（保持清晰）
+   锁定态：正文留在信纸内、做模糊背景；提示浮在其上
    ------------------------------------------------------------
-   正文默认隐藏；解锁后正文显示、提示隐藏。
-   信纸本身不模糊，也不再使用覆盖整个 mail 的 backdrop 遮罩。
+   .letter-content 始终存在并被 filter 模糊，仅作衬底不可读。
+   .letter-lock 绝对定位覆盖信纸可视区，提示清晰显示在上层。
+   信封不属于 .letter，不受任何模糊影响，保持清晰完整。
    ============================================================ */
-.letter-content { display: none; }
-body.is-unlocked .letter-content { display: block; }
+.letter-content {
+  transition: filter 0.6s ease, opacity 0.6s ease;
+}
 
+body.is-locked .letter-content {
+  filter: blur(6px);
+  opacity: 0.55;
+  -webkit-filter: blur(6px);
+}
+
+/* 锁定态正文不可滚动，提示层才能稳定停在信纸可视区中央 */
+body.is-locked .letter-paper { overflow: hidden; }
+
+body.is-unlocked .letter-content {
+  filter: none;
+  -webkit-filter: none;
+  opacity: 1;
+}
+
+/* 提示层：限制在信纸可视区内，不随正文滚动、不越界 */
 .letter-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: clamp(190px, 32vh, 260px);
+  align-items: center;
+  gap: 0;
+  padding: clamp(22px, 6vw, 30px) clamp(20px, 5.5vw, 28px);
   text-align: center;
+  background: rgba(255, 253, 245, 0.72);
+  border-radius: inherit;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
 }
-body.is-unlocked .letter-lock { display: none; }
+
+body.is-unlocked .letter-lock {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 
 .lock-title {
   margin: 0 0 12px;
