@@ -157,12 +157,11 @@ body.is-open .fold-line { opacity: 1; pointer-events: auto; }
    ============================================================ */
 .envelope {
   position: relative;
-  z-index: 2;
+  /* 不设 z-index / filter / transform-style，避免形成独立层叠上下文，
+     让翻盖(在信纸下)与前袋(在信纸上)能分别同信纸比较层级 */
   width: 100%;
   height: var(--env-height);
   margin-top: -2px;
-  transform-style: preserve-3d;
-  filter: drop-shadow(0 22px 24px rgba(110, 88, 45, 0.28));
 }
 
 .env-back,
@@ -174,8 +173,10 @@ body.is-open .fold-line { opacity: 1; pointer-events: auto; }
 
 /* 信封背面 */
 .env-back {
+  z-index: 0;
   background: linear-gradient(150deg, var(--env-back), #ecd9a8);
   border-radius: 10px;
+  box-shadow: 0 22px 24px rgba(110, 88, 45, 0.28);  /* 原信封容器阴影移到背板 */
 }
 
 /* 信封前袋（下方三角口袋） */
@@ -223,14 +224,17 @@ body.is-open .fold-line { opacity: 1; pointer-events: auto; }
 
 body.is-open .env-flap {
   transform: rotateX(-168deg);
-  z-index: 1;
+  z-index: 1;              /* 上方三角：在信纸下面 */
 }
 body.is-open .env-seal {
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.6);
 }
+body.is-open .env-front {
+  z-index: 3;              /* 下方三角口袋：在信纸上面 */
+}
 body.is-open .letter {
-  z-index: 1;              /* 低于信封(2)，让前袋三角盖住插入的信纸底部 */
+  z-index: 2;              /* 信纸夹在上方三角(1)与下方三角(3)之间 */
   opacity: 1;
   transform: translateY(calc(var(--env-height) * 0.62)) scale(1);  /* 下移插进信封至三角中线 */
   transition: opacity 0.5s ease 0.9s, transform 0.85s cubic-bezier(.22, 1, .36, 1) 0.75s;
