@@ -38,6 +38,8 @@ function bear(){
           +texture2D(skin,mid+(f.zy-.5)*span).rgb*axis.x
           +texture2D(skin,mid+(f.xz-.5)*span).rgb*axis.y;
  float occlusion=1.-.19*exp(-pow(abs(p.y-36.)/17.,2.))-.12*exp(-pow(abs(p.y+126.)/22.,2.));
+ float tailDistance=distance(p,vec3(-23.,-112.,-116.));
+ if(p.z<0. && tailDistance>39.2)occlusion*=1.-.42*exp(-max(tailDistance-39.,0.)/13.);
  vec3 fur=pile*(.94+.26*l)*occlusion;
  if(p.y>40.&&p.y<75.&&p.z<0.&&abs(p.x)<98.){
    float stripe=step(.83,fract((p.x+p.z)*.035))+step(.87,fract(p.y*.09));
@@ -75,6 +77,10 @@ function bear(){
  solid([[31,322,322,-41,0],[47,291,352,-41,27],[92,294,366,-41,30],[128,328,328,-41,0]]);
  solid([[147,213,213,0,0],[174,118,305,0,100],[205,132,288,0,98],[228,211,211,0,0]]);
  solid([[20,220,220,18,0],[34,163,276,18,54],[73,122,320,18,93],[127,112,333,20,112],[178,134,318,28,99],[210,172,307,42,73],[237,242,242,67,0]],true);
+ // Bake into the same coordinate space so the tail shares the coat shader.
+ const tail=new T.SphereGeometry(39,56,36);
+ tail.translate(-23,-112,-116);
+ root.add(new T.Mesh(tail,material));
  scene.overrideMaterial=new T.MeshBasicMaterial();
  renderer.setRenderTarget(front);renderer.render(scene,camera);renderer.setRenderTarget(null);
  scene.overrideMaterial=null;
@@ -131,12 +137,5 @@ toggle.onclick=e=>{
  roll.style.height=folded?'10px':'100%';
  toggle.setAttribute('aria-expanded',String(!folded));
  toggle.setAttribute('aria-label',folded?'展开画轴':'卷起画轴');
-};
-const lamp=document.querySelector('#lamp');
-lamp.onclick=()=>{
- const off=document.body.classList.toggle('lightsOff');
- lamp.setAttribute('aria-pressed',String(!off));
- lamp.setAttribute('aria-label',off?'打开台灯':'关闭台灯');
-
 };
 document.querySelector('.hint').onclick=()=>document.getElementById('envelope').click();
