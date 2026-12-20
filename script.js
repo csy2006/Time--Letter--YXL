@@ -262,7 +262,7 @@ const CONFIG = {
   let flying = false;
   function sizeMail(){
     const w = innerWidth, h = innerHeight;
-    const plane = w <= h ? Math.min(w*.42,h*.27) : Math.min(w*.19,h*.35);
+    const plane = w <= h ? Math.min(w*.37,h*.23) : Math.min(w*.17,h*.30);
     $("mail").style.setProperty("--desk-scale",plane/$("mail").offsetWidth);
   }
   sizeMail();

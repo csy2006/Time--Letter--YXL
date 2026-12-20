@@ -1,69 +1,72 @@
 import * as T from 'three';
+import skinURL from './bear.png';
 const dialog=document.querySelector('#viewer'), stage=dialog.querySelector('.display'), toy=dialog.querySelector('.toy'), tip=dialog.querySelector('.rotateHint');
 const slow=matchMedia('(prefers-reduced-motion: reduce)');
 let source,draw,spin=0,tilt=0,drag;
+const skin=new Image();skin.src=skinURL;
 function bear(){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
- renderer.setSize(Math.min(1100,Math.round(toy.clientWidth*devicePixelRatio)),Math.min(1100,Math.round(toy.clientWidth*devicePixelRatio)),false);
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-2.06,2.06,2.06,-2.06,.1,50);
- camera.position.set(0,.65,10);camera.lookAt(0,0,0);
+ const size=Math.min(1200,Math.round(toy.clientWidth*devicePixelRatio));
+ renderer.setSize(size,size,false);
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-278,278,278,-278,1,2000);
+ camera.position.z=1000;
  const root=new T.Group();scene.add(root);
- const light=new T.DirectionalLight(0xffebc9,2.15);light.position.set(-4,6,5);
- const rim=new T.DirectionalLight(0xffc87f,2.6);rim.position.set(3,3,-5);
- scene.add(light,rim,new T.HemisphereLight(0xfff7ee,0xc58c70,1.42));
- const cloth=new T.MeshStandardMaterial({color:0xdcb083,roughness:1});
- const eye=new T.MeshStandardMaterial({color:0x130f0b,roughness:.2});
- const dark=new T.MeshStandardMaterial({color:0x482619,roughness:1});
- const sphere=new T.SphereGeometry(1,56,38);
- const fur=[],colors=[];
- function part(parent,pos,r,rot=0,mat=cloth){
-   const m=new T.Mesh(sphere,mat);m.position.set(...pos);m.scale.set(...r);m.rotation.z=rot;parent.add(m);
-   if(mat!==cloth)return m;
-   m.updateWorldMatrix(true,false);
-   const count=Math.floor((r[0]*r[1]+r[1]*r[2]+r[2]*r[0])*14500);
-   const v=new T.Vector3(),n=new T.Vector3(),t=new T.Vector3(),col=new T.Color();
-   for(let i=0;i<count;i++){
-     v.randomDirection();n.copy(v).divide(m.scale).normalize().transformDirection(parent.matrixWorld);
-     v.applyMatrix4(m.matrixWorld);
-     t.copy(v).addScaledVector(n,.009+Math.random()*.024);
-     t.y-=.013;t.x+=(Math.random()-.5)*.021;
-     fur.push(v.x,v.y,v.z,t.x,t.y,t.z);
-     const shade=(.68+Math.random()*.51)*(.83+.19*n.y-.11*n.x+.12*n.z);
-     col.set(0xe5b98c).multiplyScalar(shade);
-     colors.push(col.r,col.g,col.b,col.r*1.14,col.g*1.14,col.b*1.14);
+ const texture=new T.Texture(skin);texture.needsUpdate=true;
+ const front=new T.WebGLRenderTarget(768,768);
+ front.depthTexture=new T.DepthTexture(768,768);
+ const material=new T.ShaderMaterial({
+ uniforms:{depthMap:{value:front.depthTexture},skin:{value:texture}},
+ vertexShader:`varying vec3 p,n,v;
+ void main(){p=position;n=normal;v=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D skin,depthMap;
+ varying vec3 p,n,v;
+ float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.54);}
+ void main(){
+ vec2 uv=vec2((p.x+215.)/430.,(p.y+260.)/520.);
+ vec4 tex=texture2D(skin,uv);
+ float frontZ=999.-1999.*texture2D(depthMap,p.xy/556.+.5).r;
+ float edge=smoothstep(.01,.21,n.z)*tex.a*(1.-smoothstep(2.,6.,frontZ-p.z));
+ float l=dot(normalize(v),normalize(vec3(-.55,.8,.65)));
+ float grain=hash(floor((p.xy+p.z*vec2(.7,.41))*2.));
+ vec3 fur=vec3(.91,.72,.53)*(.76+.29*l+.13*(grain-.5));
+ if(p.y>34.&&p.y<68.&&p.z<0.)fur=mix(fur,vec3(.49,.63,.64),.75);
+ gl_FragColor=vec4(mix(fur,tex.rgb*(.96+.04*l),edge),1.);
+ }`
+ });
+ // Horizontal cross-sections in reference-photo pixels: y, left, right, centre depth, radius.
+ function solid(rows,muzzle=false){
+   const curve=new T.CatmullRomCurve3(rows.map(([y,a,b])=>new T.Vector3(a,b,y)),false,'catmullrom',.45);
+   const depth=new T.CatmullRomCurve3(rows.map(([y,a,b,c,d])=>new T.Vector3(c,d,y)),false,'catmullrom',.45);
+   const pts=[],idx=[],cols=128,steps=100;
+   for(let i=0;i<=steps;i++){
+     const {x:a,y:b,z:y}=curve.getPoint(i/steps),{x:c,y:d}=depth.getPoint(i/steps);
+     for(let j=0;j<cols;j++){
+       const t=2*Math.PI*j/cols,x=(a+b)/2+Math.max(.1,b-a)/2*Math.sin(t);
+       let z=c+Math.max(.1,d)*Math.cos(t);
+       if(muzzle) z+=Math.max(0,Math.cos(t))*(51*Math.exp(-(((x-251)/69)**2+((y-186)/49)**2))+14*Math.exp(-(((x-266)/25)**2+((y-181)/18)**2)));
+       pts.push(x-215,260-y,z);
+       const k=i*cols+j,m=i*cols+(j+1)%cols;
+       if(i)idx.push(k-cols,k,m,m,m-cols,k-cols);
+     }
    }
-   return m;
+   const geometry=new T.BufferGeometry();
+   geometry.setAttribute('position',new T.Float32BufferAttribute(pts,3));geometry.setIndex(idx);geometry.computeVertexNormals();
+   root.add(new T.Mesh(geometry,material));
  }
- part(root,[0,-.47,0],[.88,1.05,.76]);
- for(const s of [-1,1]){
-   part(root,[s*.93,-.38,.09],[.34,.74,.35],s*.42);
-   part(root,[s*.69,-1.12,.55],[.55,.55,.8],s*.14).rotation.x=0;
- }
- part(root,[0,-.98,-.69],[.24,.24,.23]);
- const band=document.createElement('canvas');band.width=band.height=128;
- const ctx=band.getContext('2d');ctx.fillStyle='#93c9ce';ctx.fillRect(0,0,128,128);
- for(let i=0;i<2;i++){
-   ctx.fillStyle='#f7edce88';ctx.fillRect(0,0,128,40);ctx.fillStyle='#25455c99';ctx.fillRect(0,15,128,6);ctx.fillRect(0,65,128,3);
-   ctx.translate(128,0);ctx.rotate(Math.PI/2);
- }
- const tex=new T.CanvasTexture(band);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(12,2);
- const collar=new T.Mesh(new T.TorusGeometry(.672,.136,32,96),new T.MeshStandardMaterial({map:tex}));
- collar.rotation.x=Math.PI/2;collar.position.y=.34;root.add(collar);
- const head=new T.Group();root.add(head);head.position.set(0,.98,.105);head.rotation.set(.12,.14,-.12);
- part(head,[0,0,0],[.91,.825,.765]);
- for(const s of [-1,1]){
-   part(head,[s*.748,.481,-.05],[.294,.32,.17],s*-.5);
-   part(head,[s*.344,.015,.742],[.063,.088,.055],0,eye);
-   part(head,[s*.344-.017,.044,.79],[.012,.012,.009],0,new T.MeshBasicMaterial({color:0xffefcc}));
- }
- part(head,[0,-.278,.635],[.54,.395,.381]);
- part(head,[0,-.213,1.032],[.225,.166,.094],0,dark);
- const stitch=new T.CatmullRomCurve3([new T.Vector3(0,-.29,1.018),new T.Vector3(0,-.44,.989),new T.Vector3(0,-.573,.9)]);
- head.add(new T.Mesh(new T.TubeGeometry(stitch,16,.012,8,false),dark));
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(fur,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- root.add(new T.LineSegments(geo,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.54})));
+ solid([[158,197,197,0,0],[190,116,284,0,72],[253,81,300,0,102],[342,65,312,0,120],[399,87,297,0,96],[438,190,190,0,0]]);
+ solid([[187,126,126,0,0],[204,80,157,0,34],[247,42,132,5,45],[316,8,88,20,41],[360,6,70,37,32],[380,31,31,45,0]]);
+ solid([[206,294,294,0,0],[231,267,340,0,28],[281,298,376,16,36],[349,324,402,22,39],[385,377,377,30,0]]);
+ solid([[357,83,83,96,0],[372,37,130,99,61],[416,12,179,111,94],[470,19,195,128,82],[506,60,171,133,52],[518,112,112,133,0]]);
+ solid([[349,307,307,95,0],[367,254,363,99,59],[419,213,390,110,92],[474,215,368,128,80],[508,250,321,128,46],[516,282,282,128,0]]);
+ solid([[1,155,155,-24,0],[16,114,184,-24,26],[65,89,175,-24,34],[102,95,142,-24,23],[116,117,117,-24,0]]);
+ solid([[31,322,322,-41,0],[47,291,352,-41,27],[92,294,366,-41,30],[128,328,328,-41,0]]);
+ solid([[147,213,213,0,0],[174,118,305,0,100],[205,132,288,0,98],[228,211,211,0,0]]);
+ solid([[20,220,220,18,0],[34,163,276,18,54],[73,122,320,18,93],[127,112,333,20,112],[178,134,318,28,99],[210,172,307,42,73],[237,242,242,67,0]],true);
+ scene.overrideMaterial=new T.MeshBasicMaterial();
+ renderer.setRenderTarget(front);renderer.render(scene,camera);renderer.setRenderTarget(null);
+ scene.overrideMaterial=null;
  toy.append(renderer.domElement);
- return ()=>{root.rotation.set(tilt,spin,0,'YXZ');renderer.render(scene,camera)};
+ return ()=>{root.rotation.set(tilt,spin,0,'YXZ');renderer.render(scene,camera);dialog.classList.toggle('ready',Math.abs(Math.sin(spin/2))>.005||Math.abs(tilt)>.01)};
 }
 function travel(back){
  const a=source.getBoundingClientRect(),b=stage.getBoundingClientRect();
@@ -89,7 +92,7 @@ for(const kind of ['portrait','hanging','teddy']){
    source.style.visibility='hidden';
    travel(false).onfinish=()=>{
      if(!dialog.open||kind!=='teddy'||dialog.classList.contains('returning'))return;
-     try{draw ||= bear();spin=.2;tilt=.02;draw();dialog.classList.add('ready')}
+     try{draw ||= bear();spin=0;tilt=0;draw()}
      catch(err){tip.textContent='当前设备无法显示三维模型';console.warn(err)}
    };
  };
@@ -102,3 +105,17 @@ toy.onpointermove=e=>{
 };
 toy.onlostpointercapture=()=>drag=null;
 dialog.onkeydown=e=>{if(draw&&dialog.dataset.kind==='teddy'&&['ArrowLeft','ArrowRight'].includes(e.key)){spin+=e.key==='ArrowLeft'?-.23:.23;draw()}};
+
+const toggle=document.querySelector('#rollToggle'),roll=toggle.parentNode;
+toggle.onkeydown=e=>e.stopPropagation();
+toggle.onclick=e=>{
+ e.stopPropagation();
+ const h=roll.getBoundingClientRect().height;
+ roll.style.animation='none';
+ roll.style.height=h+'px';
+ roll.getBoundingClientRect();
+ const folded=roll.classList.toggle('folded');
+ roll.style.height=folded?'10px':'100%';
+ toggle.setAttribute('aria-expanded',String(!folded));
+ toggle.textContent=folded?'⌄ 展开':'⌃ 卷起';
+};
