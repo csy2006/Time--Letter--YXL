@@ -176,7 +176,7 @@ dialog.oncancel=e=>{e.preventDefault();close()};
 dialog.onclick=e=>{if(e.target===dialog||e.target.closest('.dismiss'))close()};
 for(const kind of ['portrait','hanging','teddy','window','books','studio','fountain','apple']){
  const el=document.querySelector('.room .'+kind);
- el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',el.getAttribute('aria-label')||{studio:'打开彩铅',fountain:'用钢笔写字',portrait:'查看相框',hanging:'查看羊画',teddy:'旋转查看小熊'}[kind]);
+ el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',el.getAttribute('aria-label')||{studio:'打开彩铅',fountain:'用钢笔写字',portrait:'查看相框',hanging:'查看雪景人像',teddy:'旋转查看小熊'}[kind]);
  el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}};
  el.onclick=()=>{
    if(source||document.body.classList.contains('lifted'))return;
@@ -187,7 +187,7 @@ for(const kind of ['portrait','hanging','teddy','window','books','studio','fount
    travel(false).onfinish=()=>{
      if(!dialog.open||kind!=='teddy'||dialog.classList.contains('returning'))return;
      try{draw ||= bear();spin=0;tilt=0;draw()}
-     catch(err){tip.textContent='当前设备无法显示三维模型';console.warn(err)}
+     catch(err){tip.querySelector('small').textContent='当前设备无法显示三维模型';tip.dataset.held='true';console.warn(err)}
    };
  };
 }
@@ -253,25 +253,30 @@ $('.tissue').onclick=()=>{
  if(++tissues%3===0)say('省着点用！');
 };
 const cup=$('.cup');
+// Move the full cup silhouette, independent of the touch target.
+const drink=document.createElement('div');
+drink.className='drink';
+room.insertBefore(drink, cup);
+let lastSip=-Infinity;
 cup.onclick=()=>{
- const r=cup.getBoundingClientRect();
- const copy=document.createElement('i');
- copy.className='drink';
- copy.style.cssText='position:absolute;inset:0;border-radius:28% 24% 38% 34%;background-image:'+getComputedStyle(room).backgroundImage+';background-size:'+innerWidth+'px '+innerHeight+'px;background-position:-'+r.x+'px -'+r.y+'px;animation:rock .75s;filter:'+(document.body.classList.contains('lightsOff')?'brightness(.34)':'none');
- cup.append(copy);setTimeout(()=>copy.remove(),760);
- for(let i=0;i<5;i++)transient(cup,'left:'+(18+i*12)+'%;animation-delay:'+i*.2+'s',3800);
+ const now=performance.now();
+ if(now-lastSip<900)return;
+ lastSip=now;
+ animate(drink,[{transform:'none'},{transform:'rotate(-2.6deg)',offset:.28},
+   {transform:'rotate(1.45deg)',offset:.56},{transform:'rotate(-.55deg)',offset:.8},{transform:'none'}],880);
+ for(let i=0;i<5;i++)transient(cup,'left:'+(16+i*10)+'%;animation-delay:'+i*.2+'s',3800);
 };
 const card=$('#renew');
 function renew(){
  card.classList.add('renewed');$('#validity').textContent='有效期：永久';
- $('#action').textContent='不许抛弃我！';card.querySelector('strong').textContent='续期成功';
+ $('#action').hidden=true;card.querySelector('strong').textContent='续期成功';
 }
-try{if(localStorage.getItem('yxl-pass-130'))renew()}catch{}
+try{if(localStorage.getItem('yxl-pass-130-v2'))renew()}catch{}
 card.onclick=()=>{
  if(card.classList.contains('renewed'))return;
  animate(card,[{rotate:'y 0deg'},{rotate:'y 90deg'},{rotate:'y 0deg'}],720);
  setTimeout(renew,slow.matches?0:360);
- try{localStorage.setItem('yxl-pass-130','1')}catch{}
+ try{localStorage.setItem('yxl-pass-130-v2','1')}catch{}
 };
 function flip(){
  if(stage.getAnimations().some(a=>a.playState==='running'))return;
@@ -299,13 +304,21 @@ sky.onclick=e=>{
  animate(s,[{scale:1},{scale:3,filter:'brightness(2)'},{scale:0}],850).onfinish=()=>s.remove();
  fly();
 };
-let taps=0,lastTap=0,downAt;
+let taps=0,lastTap=0,downAt,resetHint;
+function bearHint(count=0,held=false){
+ clearTimeout(resetHint);
+ tip.querySelector('small').textContent=held?'轻点放下信封':'连点三下，让小熊抱信';
+ tip.dataset.held=String(held);
+ tip.querySelectorAll('i').forEach((dot,i)=>dot.classList.toggle('lit',i<count));
+ if(count&&!held)resetHint=setTimeout(()=>{taps=0;bearHint()},1800);
+}
 toy.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
 toy.addEventListener('pointerup',e=>{
  if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>9)return;
  const r=toy.getBoundingClientRect();
  taps=Date.now()-lastTap<1800?taps+1:1;lastTap=Date.now();
  if(!draw)return;
+ bearHint(taps,hold>.9);
  if(taps>=3||hold>.9){
    taps=0;cancelAnimationFrame(motionFrame);
    const from=hold,to=from>.9?0:1,start=performance.now();
@@ -313,7 +326,7 @@ toy.addEventListener('pointerup',e=>{
    const move=now=>{
     const u=slow.matches?1:Math.min(1,(now-start)/1050);
     hold=from+(to-from)*u*u*(3-2*u);draw();
-    if(u<1)motionFrame=requestAnimationFrame(move);
+    if(u<1)motionFrame=requestAnimationFrame(move);else bearHint(0,to===1);
    };
    move(start);
  }else if(e.clientY<r.top+r.height*.55&&!slow.matches&&hold===0){
@@ -507,20 +520,21 @@ orb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn()}};
 $('#turnFruit').onclick=turn;
 let flightTimer;
 function startActivity(k){
+ if(k==='teddy')bearHint();
  if(k==='apple'){
   try{rotateFruit ||= buildFruit()}catch{
    orb.classList.add('flat');rotateFruit=a=>orb.classList.toggle('back',Math.cos(a)<0);
   }
   angle=0;paintFruit();$('#fruit p').textContent=++clicks%2?'记得吃苹果，听到没有？':'不吃我就达斯你。';
  }
- if(k==='hanging'){flightTimer=setInterval(fly,12500);setTimeout(()=>{if(dialog.open&&dialog.dataset.kind==='hanging')fly()},1000)}
+ if(k==='portrait'){flightTimer=setInterval(fly,12500);setTimeout(()=>{if(dialog.open&&dialog.dataset.kind==='portrait')fly()},1000)}
  if(k==='window')openGlass();
  if(k==='studio'||k==='fountain'){
    kind=k;swatch(k==='studio'?6:0);$('.tools input').value=k==='studio'?12:5;redraw();
  }
 }
 function stopActivity(){
- clearInterval(fading);clearInterval(flightTimer);cancelAnimationFrame(raf);
+ clearTimeout(resetHint);clearInterval(fading);clearInterval(flightTimer);cancelAnimationFrame(raf);
  cancelAnimationFrame(motionFrame);hold=nod=0;taps=0;line=null;press=null;
  dialog.classList.remove('turned','hugging');
 }

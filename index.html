@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0e4cb">
   <meta name="description" content="达斯你">
   <title>达斯你</title>
-  <link rel="stylesheet" href="styles.css?v=secrets1">
+  <link rel="stylesheet" href="styles.css?v=desk9">
 </head>
 <body class="is-locked">
   <div class="room">
@@ -89,9 +89,9 @@
     </div>
     <div class="hanging">
       <svg viewBox="0 0 200 44" aria-hidden="true"><path d="M8 43 L100 4 L192 43" fill="none" stroke="#49250f" stroke-width="1.4"/><circle cx="100" cy="4" r="3" fill="#683108" stroke="#e4ac56"/></svg>
-      <div class="roll" id="scrollArt"><div class="cloth"><img src="sheep.svg" alt="墙上挂着星空下的羊"></div><span class="artTip" aria-hidden="true"></span><button id="rollToggle" aria-label="卷起画轴" aria-controls="scrollArt" aria-expanded="true"><i></i></button></div>
+      <div class="roll" id="scrollArt"><div class="cloth"><img src="portrait.svg" alt="雪景人像"></div><span class="artTip" aria-hidden="true"></span><button id="rollToggle" aria-label="卷起画轴" aria-controls="scrollArt" aria-expanded="true"><i></i></button></div>
     </div>
-    <div class="portrait" role="img" aria-label="雪景人像"></div>
+    <div class="portrait" role="img" aria-label="放大星空下的羊"></div>
   </div>
   <div class="hint" aria-hidden="true"></div>
   <div id="snow" aria-hidden="true"></div>
@@ -137,7 +137,7 @@
   <script src="script.js"></script>
   <dialog id="viewer" aria-label="查看桌上物品">
     <button class="dismiss" aria-label="放回原位">×</button>
-    <div class="display"><img class="art" src="sheep.svg" alt="星空下的羊"><img class="photo" src="portrait.svg" alt="雪景人像"><div class="toy"><img src="bear.svg" alt="小熊"></div>    <section class="activity" id="glass"><div class="flakes"></div><canvas width="900" height="1125" aria-label="在雾气上画画"></canvas><small>用指尖在雾气上写写看</small></section>
+    <div class="display"><img class="art" src="portrait.svg" alt="雪景人像"><img class="photo" src="sheep.svg" alt="星空下的羊"><div class="toy"><img src="bear.svg" alt="小熊"></div>    <section class="activity" id="glass"><div class="flakes"></div><canvas width="900" height="1125" aria-label="在雾气上画画"></canvas><small>用指尖在雾气上写写看</small></section>
     <section class="activity" id="journal">
       <div class="page"><span>12 · 24</span><p>夹在书里的小纸条</p><em>说好要平安顺遂，<br>那就每年都算数。</em></div>
       <div class="page"><b>✦</b></div><div class="cover">✦<br>冬日手记</div>
@@ -150,8 +150,8 @@
     <button class="flipPhoto" aria-label="翻转相框">↻</button>
     <div class="sky" aria-hidden="true"></div>
 </div>
-    <span class="rotateHint">↶　↷</span>
+    <div class="rotateHint"><span aria-hidden="true">↶　<i></i><i></i><i></i>　↷</span><small aria-live="polite">连点三下，让小熊抱信</small></div>
   </dialog>
-  <script src="viewer.js?v=secrets1"></script>
+  <script src="viewer.js?v=desk9"></script>
 </body>
 </html>
