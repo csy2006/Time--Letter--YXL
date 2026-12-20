@@ -10,6 +10,8 @@
 </head>
 <body class="is-locked">
   <div class="room">
+    <div class="garland" aria-hidden="true"></div>
+    <button id="lamp" aria-label="关闭台灯" aria-pressed="true"><span></span></button>
     <div class="teddy"><img src="bear.svg" alt="坐在台灯旁的小熊"></div>
     <svg class="fountain" viewBox="0 0 320 32" role="img" aria-label="黑漆金尖钢笔">
       <defs>
@@ -41,11 +43,11 @@
     </div>
     <div class="hanging">
       <svg viewBox="0 0 200 44" aria-hidden="true"><path d="M8 43 L100 4 L192 43" fill="none" stroke="#49250f" stroke-width="1.4"/><circle cx="100" cy="4" r="3" fill="#683108" stroke="#e4ac56"/></svg>
-      <div class="roll" id="scrollArt"><div class="cloth"><img src="sheep.svg" alt="墙上挂着星空下的羊"></div><button id="rollToggle" aria-controls="scrollArt" aria-expanded="true">⌃ 卷起</button></div>
+      <div class="roll" id="scrollArt"><div class="cloth"><img src="sheep.svg" alt="墙上挂着星空下的羊"></div><span class="artTip" aria-hidden="true"></span><button id="rollToggle" aria-label="卷起画轴" aria-controls="scrollArt" aria-expanded="true"><i></i></button></div>
     </div>
     <div class="portrait" role="img" aria-label="雪景人像"></div>
   </div>
-  <div class="hint" aria-hidden="true">点击信封</div>
+  <div class="hint" aria-hidden="true"></div>
   <div id="snow" aria-hidden="true"></div>
   <main class="scene">
     <!-- 信件区域：信纸在上、信封在下，动画由 script.js 触发 -->
@@ -90,7 +92,7 @@
   <dialog id="viewer" aria-label="查看桌上物品">
     <button class="dismiss" aria-label="放回原位">×</button>
     <div class="display"><img class="art" src="sheep.svg" alt="星空下的羊"><img class="photo" src="portrait.svg" alt="雪景人像"><div class="toy"><img src="bear.svg" alt="小熊"></div></div>
-    <span class="rotateHint">左右拖动，转一转小熊</span>
+    <span class="rotateHint">↶　↷</span>
   </dialog>
   <script src="viewer.js"></script>
 </body>

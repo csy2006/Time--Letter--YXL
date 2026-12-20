@@ -193,3 +193,56 @@ body:not(.lifted) .env-flap{filter:drop-shadow(1px 3px 3px #48200070)}
  .fountain{top:73.8%;width:min(9vw,15dvh);transform:rotate(54deg)}
  .studio{top:74%;width:min(13vw,23dvh)}
 }
+
+
+/* The unlit room keeps the warm practical lights on the shelf. */
+.room:before,.garland{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;background:inherit}
+.room:before{filter:brightness(.34) saturate(.74)}
+.lightsOff .room:before,.lightsOff .garland{opacity:1}
+.garland{mask-image:radial-gradient(ellipse 45% 60% at 96% 4%,#000 36%,transparent 95%)}
+.room .studio,.room .fountain,.room .portrait,.teddy img,.cloth{transition:filter .8s}
+.lightsOff :is(.studio,.fountain,.teddy img,.cloth),.lightsOff:not(.lifted) .mail{filter:brightness(.55) saturate(.78)}
+.lightsOff .portrait{filter:brightness(.68)}
+.lifted .room *{pointer-events:none!important}
+#lamp{position:absolute;left:13.6%;top:34%;width:13%;height:24%;z-index:2}
+#lamp span{position:absolute;left:70%;top:55%;width:2px;height:46%;background:repeating-linear-gradient(#ffdf87 0 2px,#60300b 2px 4px);transform-origin:top;box-shadow:1px 1px 2px #3b1609;animation:swing 3.8s ease-in-out infinite}
+#lamp span:after{content:"";position:absolute;width:13px;height:19px;bottom:-10px;left:-6px;border-radius:55% 55% 48% 48%;background:radial-gradient(ellipse at 32% 30%,#fffcbe,#df9c35 35%,#633009 75%);box-shadow:1px 3px 4px #431800aa,0 0 9px #ffe9a694}
+#lamp:active span{scale:1 1.24}
+@keyframes swing{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-7deg)}}
+.artTip,.portrait:after{content:"";position:absolute;width:22px;height:22px;right:-7px;bottom:-5px;border-radius:50%;background:radial-gradient(circle at 42% 40%,transparent 4px,#ffeaba 4.5px 5.5px,transparent 6px),linear-gradient(145deg,#945923,#432008);box-shadow:0 2px 4px #32120499,inset 0 0 0 1px #ffd282;animation:glint 4s infinite}
+.artTip:after,.portrait:after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23ffe9b0' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='5'/%3E%3Cpath d='M14 14l5 5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(145deg,#945923,#432008)}
+.artTip{bottom:12px;right:7px;z-index:2}
+.artTip:after{content:"";position:absolute;inset:0;border-radius:50%}
+.folded .artTip{display:none}
+@keyframes glint{0%,65%,100%{scale:1}78%{scale:1.12;filter:brightness(1.32)}}
+.teddy:after{content:"";position:absolute;width:65%;height:24%;left:18%;top:-17%;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 18'%3E%3Cpath fill='none' stroke='%23ffedbd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 11Q21 -2 41 11M4 5L3 11L10 12M34 12L41 11L39 5'/%3E%3C/svg%3E");filter:drop-shadow(0 1px 2px #481700);animation:nudge 2.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{translate:-6% 0}50%{translate:6% 0}}
+#rollToggle,.hint{background:none;border:none;box-shadow:none;width:44px;height:40px;display:grid;place-items:center;padding:0}
+#rollToggle{top:0;left:50%;transform:translate(-50%,0);top:calc(100% - 3px)}
+#rollToggle:before{inset:0;top:5px;left:50%;width:2px;height:12px;background:#824116}
+#rollToggle i,.hint:after{position:relative;top:0;left:0;width:22px;height:22px;border:1px solid #ecbe71;background:linear-gradient(140deg,#aa6a2a,#4a210c);border-radius:50%;box-shadow:1px 2px 4px #37120088}
+#rollToggle i:after,.hint:before,.fold-line-bar:after{content:"";position:absolute;width:7px;height:7px;border:solid #ffe5ab;border-width:2px 2px 0 0;left:50%;top:58%;transform:translate(-50%,-50%) rotate(-45deg)}
+.folded i{rotate:180deg}
+.hint{top:calc(var(--level) - var(--plane)*.245 - 40px)}
+.hint:before{z-index:2;top:46%;transform:translate(-50%,-50%) rotate(135deg)}
+.hint:after{border-color:#ffdd90}
+.fold-line{display:flex;align-items:flex-start;justify-content:center;padding:0}
+.fold-line-bar{position:relative;width:34px;height:32px;border-radius:0;background:linear-gradient(90deg,#772e20,#aa4b32 45%,#792e20);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);animation:tabDip 2.8s ease-in-out infinite;transform-origin:top}
+.fold-line-bar:after{top:37%;transform:translate(-50%,-50%) rotate(135deg)}
+@keyframes tabDip{0%,70%,100%{scale:1 1}82%{scale:1 1.2}}
+.rotateHint{font:26px Georgia;animation:nudge 2.6s infinite}
+@media(max-aspect-ratio:1/1){
+ .hanging{top:9%;width:min(44vw,23.6dvh)}
+ .garland{mask-image:radial-gradient(ellipse 37% 48% at 98% 6%,black 42%,transparent),radial-gradient(ellipse 13% 27% at 15% 13%,black 48%,transparent)}
+ #lamp{left:8%;top:40%;width:22%;height:14%}
+ #lamp span{left:29%;top:69%;height:44%}
+ .teddy:after{left:32%}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .artTip{bottom:6px;right:2px}
+ .hint{scale:.78;transform-origin:left bottom}
+}
+body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
+#lamp span:before{content:"";position:absolute;inset:0 -16px -16px}
+.lightsOff #lamp span:after{box-shadow:1px 3px 4px #28130388;filter:brightness(.8)}
+.hint{animation:none}.hint:before,.hint:after{animation:hint 2.6s ease-in-out infinite alternate}

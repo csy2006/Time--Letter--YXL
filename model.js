@@ -27,9 +27,22 @@ function bear(){
  float frontZ=999.-1999.*texture2D(depthMap,p.xy/556.+.5).r;
  float edge=smoothstep(.01,.21,n.z)*tex.a*(1.-smoothstep(2.,6.,frontZ-p.z));
  float l=dot(normalize(v),normalize(vec3(-.55,.8,.65)));
- float grain=hash(floor((p.xy+p.z*vec2(.7,.41))*2.));
- vec3 fur=vec3(.91,.72,.53)*(.76+.29*l+.13*(grain-.5));
- if(p.y>34.&&p.y<68.&&p.z<0.)fur=mix(fur,vec3(.49,.63,.64),.75);
+ // Sample the actual pile on the tummy in three directions, including the back.
+ vec3 axis=pow(abs(normalize(n)),vec3(4.));
+ axis/=max(dot(axis,vec3(1.)),.001);
+ vec3 coord=(p+vec3(5.*sin(p.y*.09),7.*sin(p.x*.05),5.*sin(p.z*.12)))/vec3(147.,117.,153.);
+ vec3 f=1.-abs(fract(coord)*2.-1.);
+ vec2 mid=vec2(.465,.434);
+ vec2 span=vec2(.205,.119);
+ vec3 pile=texture2D(skin,mid+(f.xy-.5)*span).rgb*axis.z
+          +texture2D(skin,mid+(f.zy-.5)*span).rgb*axis.x
+          +texture2D(skin,mid+(f.xz-.5)*span).rgb*axis.y;
+ float occlusion=1.-.19*exp(-pow(abs(p.y-36.)/17.,2.))-.12*exp(-pow(abs(p.y+126.)/22.,2.));
+ vec3 fur=pile*(.94+.26*l)*occlusion;
+ if(p.y>40.&&p.y<75.&&p.z<0.&&abs(p.x)<98.){
+   float stripe=step(.83,fract((p.x+p.z)*.035))+step(.87,fract(p.y*.09));
+   fur*=vec3(.54,.91,1.12)*(1.-.19*stripe);
+ }
  gl_FragColor=vec4(mix(fur,tex.rgb*(.96+.04*l),edge),1.);
  }`
  });
@@ -117,5 +130,13 @@ toggle.onclick=e=>{
  const folded=roll.classList.toggle('folded');
  roll.style.height=folded?'10px':'100%';
  toggle.setAttribute('aria-expanded',String(!folded));
- toggle.textContent=folded?'⌄ 展开':'⌃ 卷起';
+ toggle.setAttribute('aria-label',folded?'展开画轴':'卷起画轴');
 };
+const lamp=document.querySelector('#lamp');
+lamp.onclick=()=>{
+ const off=document.body.classList.toggle('lightsOff');
+ lamp.setAttribute('aria-pressed',String(!off));
+ lamp.setAttribute('aria-label',off?'打开台灯':'关闭台灯');
+
+};
+document.querySelector('.hint').onclick=()=>document.getElementById('envelope').click();
