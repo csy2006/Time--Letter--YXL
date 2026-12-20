@@ -109,7 +109,7 @@ const CONFIG = {
   const deadline = getUnlockDate();
   const content = $("letterContent");
   let opened = false, unlocked = false, attempts = 0, notice, timer;
-  let audio, track, gain, beat = 0;
+  let audio;
 
   function sound() {
     const Context = window.AudioContext || window.webkitAudioContext;
@@ -134,41 +134,107 @@ const CONFIG = {
     src.start();
   }
 
-  function chime() {
-    const hz = [392,494,587,740,659,587,494,0,330,392,494,587,523,494,392,0][beat++ % 16];
-    if (!hz) return;
-    const osc = audio.createOscillator(), volume = audio.createGain(), t = audio.currentTime;
-    osc.frequency.value = hz;
-    volume.gain.setValueAtTime(0,t);
-    volume.gain.linearRampToValueAtTime(.055,t+.04);
-    volume.gain.exponentialRampToValueAtTime(.0001,t+2);
-    osc.connect(volume).connect(gain);
-    osc.start(); osc.stop(t+2);
-  }
-
-  $("music").onclick = () => {
-    if (track) {
-      clearInterval(track);
-      track = null;
-      gain.gain.setTargetAtTime(0,audio.currentTime,.04);
-    } else if (sound()) {
-      gain = audio.createGain();
-      gain.connect(audio.destination);
-      chime();
-      track = setInterval(chime,720);
-    }
-    $("music").setAttribute("aria-pressed",String(!!track));
-  };
-
   function notify(message) {
     clearTimeout(notice);
     $("note").textContent = message;
     notice = setTimeout(() => $("note").textContent = "",2100);
   }
 
+  const letter = $("letter"), envelope = $("envelope");
+  const flap = envelope.querySelector(".env-flap");
+  const seal = envelope.querySelector(".env-seal");
+  let progress = 0, frame, model, panels;
+
+  // Capture the same scroll position on all three folds, even halfway through a paragraph.
+  function makeSheet() {
+    model?.remove();
+    model = document.createElement("div");
+    model.className = "sheet-model";
+    model.inert = true;
+    model.setAttribute("aria-hidden","true");
+    const w = letter.offsetWidth, h = letter.offsetHeight;
+    Object.assign(model.style,{width:w+"px",height:h+"px"});
+    $("mail").append(model);
+    panels = [0,1,2].map(i => {
+      const panel = document.createElement("div");
+      panel.className = "panel";
+      const face = document.createElement("div");
+      face.className = "face";
+      const paper = letter.firstElementChild.cloneNode(true);
+      paper.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      Object.assign(paper.style,{height:h+"px",top:-i*h/3+"px"});
+      face.append(paper);
+      panel.append(face);
+      model.append(panel);
+      paper.querySelector(".letter-content").scrollTop = content.scrollTop;
+      return panel;
+    });
+    letter.classList.add("moving");
+  }
+
+  function phase(a,b) {
+    const x = Math.max(0,Math.min(1,(progress-a)/(b-a)));
+    return x*x*(3-2*x);
+  }
+
+  function pose() {
+    const hinge = phase(.035,.34), pull = phase(.29,.64);
+    const spread = phase(.62,1), lift = phase(.55,.84);
+    const h = envelope.offsetHeight;
+    const drop = h*.54*pull + (innerHeight*.42-h*.54)*spread;
+    envelope.style.top = drop+"px";
+
+    flap.style.transform = `perspective(1000px) rotateX(${-178*hinge}deg)`;
+    flap.style.zIndex = hinge < .51 ? 8 : 2;
+    flap.style.filter = `brightness(${1-.18*hinge}) drop-shadow(0 4px 3px #70421540)`;
+    seal.style.visibility = hinge > .5 ? "hidden" : "visible";
+    seal.style.scale = 1-.07*phase(0,.06)+.07*phase(.06,.16);
+    if (!model) return;
+    const sx = envelope.offsetWidth*.92/model.offsetWidth;
+    const sy = Math.min(1,h*2.52/model.offsetHeight);
+    const y = (drop-h*1.04*pull)*(1-spread);
+    model.style.zIndex = progress < .635 ? 4 : 7;
+    model.style.transform = `translate(-50%,-50%) translateY(${y}px) rotate(${-1.4*Math.sin(Math.PI*pull)}deg) scale(${sx+(1-sx)*lift},${sy+(1-sy)*lift})`;
+    const upper = phase(.62,.92), lower = phase(.71,1);
+    panels[0].style.zIndex = 3;
+    panels[2].style.zIndex = 2;
+    panels[0].style.transform = `perspective(1300px) rotateX(${-179.8*(1-upper)}deg)`;
+    panels[2].style.transform = `perspective(1300px) rotateX(${179.6*(1-lower)}deg)`;
+  }
+
+  function moveSheet() {
+    cancelAnimationFrame(frame);
+    if (!reduced.matches) makeSheet();
+    let last = performance.now();
+    function advance(now) {
+      const before = progress;
+      const step = Math.max(0,now-last)/(opened ? 2050 : 1780);
+      last = now;
+      progress = reduced.matches ? Number(opened) : Math.max(0,Math.min(1,progress+(opened ? step : -step)));
+      if ((before < .42) !== (progress < .42)) rustle();
+      pose();
+      if (progress !== Number(opened)) {
+        frame = requestAnimationFrame(advance);
+        return;
+      }
+      model?.remove();
+      model = null;
+      letter.classList.remove("moving");
+      if (opened) $("foldBtn").focus({preventScroll:true});
+    }
+    advance(last);
+  }
+
+  window.addEventListener("resize",() => {
+    if (model) makeSheet();
+    pose();
+  });
+
   function show(open) {
     if (open === opened) return;
+    if (open && !model) content.scrollTop = 0;
     opened = open;
+    moveSheet();
     rustle();
     body.classList.toggle("is-open",open);
     $("letter").inert = !open;
@@ -180,7 +246,7 @@ const CONFIG = {
       clearTimeout(notice);
       $("note").textContent = "";
     } else {
-      content.scrollTop = 0;
+
       if (!unlocked && ++attempts >= 3)
         notify(attempts % 2 ? "都说了还没到时间！" : "又来偷看啦？");
       if (unlocked) {
@@ -217,6 +283,7 @@ const CONFIG = {
       const next = formatCountdown(diff);
       if (next !== display.textContent) {
         display.textContent = next;
+        model?.querySelectorAll(".lock-countdown strong").forEach(el => el.textContent = next);
         if (opened && !reduced.matches && display.animate)
           display.animate([{transform:"translateY(2px)",opacity:.75},{transform:"none",opacity:1}],240);
       }
@@ -230,6 +297,7 @@ const CONFIG = {
     content.tabIndex = 0;
     body.classList.remove("is-locked","soon");
     body.classList.add("is-unlocked");
+    if (model) makeSheet();
     if (opened) {
       body.classList.add("reveal");
       notify("好啦，现在可以看了。");
