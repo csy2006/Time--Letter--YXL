@@ -9,24 +9,26 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="is-locked">
+  <div id="snow" aria-hidden="true"></div>
+  <button id="music" aria-label="背景音乐" aria-pressed="false">♫</button>
   <main class="scene">
     <!-- 信件区域：信纸在上、信封在下，动画由 script.js 触发 -->
     <section class="mail" id="mail" aria-label="达斯你">
       <!-- 信纸：初始藏在信封后方，解锁动画启动后向上抽出 -->
-      <article class="letter" id="letter">
+      <article class="letter" id="letter" inert>
         <div class="letter-paper">
           <!-- 顶部横线即收回按钮：视觉是原来的装饰横线，点击收回信件 -->
           <button class="fold-line" id="foldBtn" type="button" aria-label="收回信件">
             <span class="fold-line-bar" aria-hidden="true"></span>
           </button>
-          <!-- 正文常驻信纸内：锁定时模糊作背景，解锁后清晰可读 -->
+          <!-- 到时才填入正文 -->
           <div class="letter-content" id="letterContent" aria-hidden="true">
             <h1 class="letter-title" id="letterTitle"></h1>
             <div class="letter-body" id="letterBody"></div>
             <p class="letter-sign" id="letterSign"></p>
           </div>
           <!-- 锁定提示浮在模糊正文之上 -->
-          <div class="letter-lock" id="letterLock" role="status" aria-live="polite">
+          <div class="letter-lock" id="letterLock" aria-live="off">
             <p class="lock-title">看啥，还没到时间，达斯你</p>
             <p class="lock-time" id="lockTime"></p>
             <p class="lock-countdown">还有 <strong id="lockCountdown"></strong></p>
@@ -39,10 +41,11 @@
         <div class="env-back"></div>
         <div class="env-front"></div>
         <div class="env-flap"></div>
-        <div class="env-seal">✦</div>
+        <div class="env-seal" aria-hidden="true">YXL</div>
       </div>
 
     </section>
+    <div id="note" role="status"></div>
 
   </main>
 
