@@ -29,7 +29,7 @@ const CONFIG = {
   },
 
   // true = 跳过时间判断，直接显示正文（调试/预览用；想按时解锁改回 false）
-  forceUnlock: true,
+  forceUnlock: false,
 
   // 是否禁止访客复制 / 长按选中信件文字（true = 禁止）
   disableCopy: true
