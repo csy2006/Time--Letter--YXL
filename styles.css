@@ -258,13 +258,3 @@ body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
  #lamp .stem{left:-21%;top:-15%;width:41%;height:170%}
  #lamp .base{left:-13%;top:138%;width:73%;height:38%}
 }
-#lamp span{width:3px;animation:pullCue 3.4s ease-in-out infinite}
-#lamp span:after{display:none}
-#lamp b{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;border:2px solid #ffe4a1;background:center/22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff0b5' stroke-width='1.9' stroke-linecap='round' d='M9 16c0-3-3-3-3-7a6 6 0 0 1 12 0c0 4-3 4-3 7zM10 19h4m-3 3h2M12 16v-5m-2-2 2 2 2-2'/%3E%3C/svg%3E"),radial-gradient(ellipse at 30% 15%,#bf7826,#612d0a 62%,#351707);box-shadow:0 3px 5px #280e01a1,0 0 12px #ffc667aa,inset 0 1px 2px #fff4ac}
-#lamp b:before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #fff0aa;animation:lampPulse 3.4s infinite}
-#lamp b:after{content:"";position:absolute;left:9px;bottom:-10px;width:8px;height:8px;border:solid #fff0b5;border-width:0 2px 2px 0;transform:rotate(45deg);filter:drop-shadow(0 1px 2px #3e1300)}
-#lamp[aria-pressed=false] b{background-color:#281706;box-shadow:0 2px 6px #150800aa}
-#lamp:active span{animation:none;scale:1}
-@keyframes pullCue{0%,60%,100%{transform:rotate(3deg)}70%{transform:rotate(-4deg) translateY(7px)}80%{transform:rotate(-3deg) translateY(1px)}90%{transform:translateY(5px)}}
-@keyframes lampPulse{0%,55%{opacity:0;scale:1}62%{opacity:.95}96%,100%{opacity:0;scale:1.72}}
-@media(max-aspect-ratio:1/1){#lamp span{left:28%;height:35%}}
