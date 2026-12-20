@@ -6,12 +6,50 @@
   <meta name="theme-color" content="#f0e4cb">
   <meta name="description" content="达斯你">
   <title>达斯你</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=tail1">
 </head>
 <body class="is-locked">
   <div class="room">
     <div class="garland" aria-hidden="true"></div>
-    <button id="lamp" aria-label="关闭台灯" aria-pressed="true"><span></span></button>
+    <button type="button" id="lamp" aria-label="关闭台灯" aria-pressed="true"><span><b aria-hidden="true"></b></span><i class="stem"></i><i class="base"></i></button>
+    <script>
+      (() => {
+        const button = document.getElementById("lamp");
+        let start, dragged = false;
+        function toggleLamp() {
+          const off = document.body.classList.toggle("lightsOff");
+          button.setAttribute("aria-pressed", String(!off));
+          button.setAttribute("aria-label", off ? "打开台灯" : "关闭台灯");
+        }
+        button.onpointerdown = e => {
+          if (!e.isPrimary || e.button !== 0) return;
+          start = e.clientY;
+          dragged = false;
+          button.setPointerCapture(e.pointerId);
+        };
+        button.onpointermove = e => {
+          if (start === undefined || !e.isPrimary) return;
+          const delta = Math.max(0, e.clientY - start);
+          button.style.setProperty("--pull", Math.min(24, delta) + "px");
+          if (delta > 14) dragged = true;
+        };
+        button.onpointerup = e => {
+          if (start === undefined || !e.isPrimary) return;
+          start = undefined;
+          button.style.removeProperty("--pull");
+          if (dragged) toggleLamp();
+        };
+        button.onpointercancel = () => {
+          start = undefined;
+          dragged = false;
+          button.style.removeProperty("--pull");
+        };
+        button.onclick = e => {
+          if (!dragged || !e.detail) toggleLamp();
+          dragged = false;
+        };
+      })();
+    </script>
     <div class="teddy"><img src="bear.svg" alt="坐在台灯旁的小熊"></div>
     <svg class="fountain" viewBox="0 0 320 32" role="img" aria-label="黑漆金尖钢笔">
       <defs>
@@ -94,6 +132,6 @@
     <div class="display"><img class="art" src="sheep.svg" alt="星空下的羊"><img class="photo" src="portrait.svg" alt="雪景人像"><div class="toy"><img src="bear.svg" alt="小熊"></div></div>
     <span class="rotateHint">↶　↷</span>
   </dialog>
-  <script src="viewer.js"></script>
+  <script src="viewer.js?v=tail1"></script>
 </body>
 </html>
