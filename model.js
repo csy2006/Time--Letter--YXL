@@ -520,6 +520,7 @@ orb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn()}};
 $('#turnFruit').onclick=turn;
 let flightTimer;
 function startActivity(k){
+ if(k==="hanging"){slide=0;swipe=null;changePhoto(0);}
  if(k==='teddy')bearHint();
  if(k==='apple'){
   try{rotateFruit ||= buildFruit()}catch{
@@ -538,3 +539,31 @@ function stopActivity(){
  cancelAnimationFrame(motionFrame);hold=nod=0;taps=0;line=null;press=null;
  dialog.classList.remove('turned','hugging');
 }
+
+const album=$('.album'), photos=[...album.querySelectorAll('img')];
+let slide=0,swipe=null;
+function changePhoto(delta){
+ slide=(slide+delta+photos.length)%photos.length;
+ photos.forEach((img,index)=>img.hidden=index!==slide);
+ album.querySelector('output').textContent=(slide+1)+' / '+photos.length;
+ if(delta)animate(photos[slide],[{opacity:.5},{opacity:1}],220);
+}
+album.querySelector('button:first-child').onclick=()=>changePhoto(-1);
+album.querySelector('button:last-child').onclick=()=>changePhoto(1);
+album.onpointerdown=e=>{
+ if(!e.isPrimary||e.target.tagName!=='IMG')return;
+ album.setPointerCapture(e.pointerId);
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+};
+album.onpointercancel=()=>swipe=null;
+album.onpointerup=e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+ swipe=null;
+ if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))changePhoto(dx<0?1:-1);
+};
+dialog.addEventListener('keydown',e=>{
+ if(dialog.dataset.kind==='hanging'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();changePhoto(e.key==='ArrowLeft'?-1:1);
+ }
+});
