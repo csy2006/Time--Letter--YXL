@@ -245,3 +245,4 @@ body:not(.lifted) .env-flap{filter:drop-shadow(1px 3px 3px #48200070)}
 body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
 #lamp span:before{content:"";position:absolute;inset:0 -16px -16px}
 .lightsOff #lamp span:after{box-shadow:1px 3px 4px #28130388;filter:brightness(.8)}
+.hint{animation:none}.hint:before,.hint:after{animation:hint 2.6s ease-in-out infinite alternate}
