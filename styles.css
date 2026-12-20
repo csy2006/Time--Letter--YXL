@@ -392,3 +392,9 @@ body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
 .album button{width:44px;height:44px;color:inherit;font:30px/1 Georgia}
 .album output{min-width:45px;text-align:center;letter-spacing:.1em}
 @media(max-height:540px){[data-kind=hanging] .album .art{height:68dvh}.album nav{top:calc(100% + 6px)}}
+
+.study canvas:not([hidden]){display:block;width:100%;filter:sepia(.23) brightness(.96)}
+.study:has(canvas:not([hidden])){width:55%;top:-2%;transform:rotate(12deg)}
+.tin{z-index:1}
+.studio:after{z-index:2}
+.room .fountain:focus:not(:focus-visible){outline:none}

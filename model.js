@@ -520,7 +520,7 @@ orb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn()}};
 $('#turnFruit').onclick=turn;
 let flightTimer;
 function startActivity(k){
- if(k==="hanging"){slide=0;swipe=null;changePhoto(0);}
+ if(k==="hanging"){swipe=null;changePhoto(0);}
  if(k==='teddy')bearHint();
  if(k==='apple'){
   try{rotateFruit ||= buildFruit()}catch{
@@ -535,6 +535,12 @@ function startActivity(k){
  }
 }
 function stopActivity(){
+ if(dialog.dataset.kind==='hanging'){
+  const cover=$('.cloth img');
+  cover.src=photos[slide].src;cover.alt=photos[slide].alt;
+ }
+ if(dialog.dataset.kind==="studio")displayDraft();
+
  clearTimeout(resetHint);clearInterval(fading);clearInterval(flightTimer);cancelAnimationFrame(raf);
  cancelAnimationFrame(motionFrame);hold=nod=0;taps=0;line=null;press=null;
  dialog.classList.remove('turned','hugging');
@@ -567,3 +573,13 @@ dialog.addEventListener('keydown',e=>{
   e.preventDefault();changePhoto(e.key==='ArrowLeft'?-1:1);
  }
 });
+
+// The tin stays in front of the original study sheet.
+const sample=document.createElement('canvas');
+sample.width=480;sample.height=560;sample.hidden=true;
+$('.study').append(sample);
+function displayDraft(){
+ sample.hidden=!drafts.studio.length;
+ $('.study svg').style.display=sample.hidden?'':'none';
+ if(!sample.hidden)sample.getContext('2d').drawImage(paper,0,0,480,560);
+}
