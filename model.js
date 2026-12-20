@@ -539,7 +539,7 @@ function stopActivity(){
   const cover=$('.cloth img');
   cover.src=photos[slide].src;cover.alt=photos[slide].alt;
  }
- if(['studio','fountain'].includes(dialog.dataset.kind))displayDraft(kind);
+ if(dialog.dataset.kind==="studio")displayDraft();
 
  clearTimeout(resetHint);clearInterval(fading);clearInterval(flightTimer);cancelAnimationFrame(raf);
  cancelAnimationFrame(motionFrame);hold=nod=0;taps=0;line=null;press=null;
@@ -574,24 +574,12 @@ dialog.addEventListener('keydown',e=>{
  }
 });
 
-// Keep previews local to this page. The stroke lists remain editable.
-const previews={};
-for(const id of ['studio','fountain']){
- const btn=document.createElement('button');
- btn.className='draft '+id+'Preview';
- btn.hidden=true;
- btn.setAttribute('aria-label',id==='studio'?'继续画画':'继续写字');
- const sheet=document.createElement('canvas');
- sheet.width=480;sheet.height=560;
- btn.append(sheet);room.append(btn);
- btn.onclick=()=>$('.room .'+id).dispatchEvent(new MouseEvent('click',{bubbles:true}));
- previews[id]=btn;
-}
-function displayDraft(id){
- const preview=previews[id];
- preview.hidden=!drafts[id].length;
- room.classList.toggle(id+'Used',!preview.hidden);
- if(preview.hidden)return;
- const ctx=preview.firstChild.getContext('2d');
- ctx.drawImage(paper,0,0,480,560);
+// The tin stays in front of the original study sheet.
+const sample=document.createElement('canvas');
+sample.width=480;sample.height=560;sample.hidden=true;
+$('.study').append(sample);
+function displayDraft(){
+ sample.hidden=!drafts.studio.length;
+ $('.study svg').style.display=sample.hidden?'':'none';
+ if(!sample.hidden)sample.getContext('2d').drawImage(paper,0,0,480,560);
 }

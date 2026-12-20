@@ -86,7 +86,7 @@ button{cursor:pointer;border:0;background:none;color:#8a6037}
 /* Desk, wall and chair share one coordinate system per orientation. */
 body{--level:75dvh;--plane:min(17vw,30dvh);background:#37200f}
 .scene{background:none;position:relative;overflow:hidden}
-.room{position:absolute;inset:0;background:center/100% 100% no-repeat url(wide.jpg);transition:filter .85s,transform 1s var(--ease)}
+.room{position:absolute;inset:0;background:center/100% 100% no-repeat url(wide.svg);transition:filter .85s,transform 1s var(--ease)}
 .lifted .room{filter:blur(9px) brightness(.56);transform:scale(1.06)}
 #snow{opacity:.12;mix-blend-mode:screen}
 .portrait{position:absolute;left:70.72%;top:50.8%;width:5.72%;height:16.45%;transform:rotate(4.5deg);background:linear-gradient(125deg,#fff3b738,transparent 44%),#d2ad78;filter:sepia(.44) brightness(.84);box-shadow:inset 2px 4px 6px #180b05cc}
@@ -110,13 +110,13 @@ body:not(.lifted) .env-flap{filter:drop-shadow(1px 3px 3px #48200070)}
 .lifted .hint{opacity:0}
 @media(max-aspect-ratio:1/1){
  body{--level:69dvh;--plane:min(37vw,23dvh)}
- .room{background-image:url(tall.jpg)}
+ .room{background-image:url(tall.svg)}
  .portrait{left:70.16%;top:53.45%;width:9.8%;height:8.65%;transform:rotate(5deg)}
  .hanging{width:min(47vw,27dvh);top:12%}
 }
 @media(prefers-reduced-motion:reduce){.room,.mail{transition:none}}
 .portrait{display:grid;place-items:center;container-type:size;background:#e8cda4}
-.portrait:before{content:"";width:min(96cqw,67.8cqh);aspect-ratio:2480/3508;background:linear-gradient(130deg,#ffdb982b,transparent 50%),url(sheep.jpg) center top/cover;box-shadow:inset 0 1px 3px #421a0d66}
+.portrait:before{content:"";width:min(96cqw,67.8cqh);aspect-ratio:2480/3508;background:linear-gradient(130deg,#ffdb982b,transparent 50%),url(sheep.svg) center top/cover;box-shadow:inset 0 1px 3px #421a0d66}
 
 /* Small still life on the desk, in the same focal plane as the room. */
 .fountain,.studio{position:absolute;pointer-events:none}
@@ -299,7 +299,7 @@ body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
 @keyframes extract{from{transform:scaleY(.3)}50%{transform:translate(-25%,-133%) rotate(-12deg)}to{opacity:0;transform:translate(-145%,-55%) rotate(-59deg)}}
 .activity{position:relative;text-align:center}
 [data-kind=window] #glass,[data-kind=books] #journal,[data-kind=apple] #fruit,[data-kind=studio] #pad,[data-kind=fountain] #pad{display:block}
-#glass{background:center/cover url(village.jpg);width:min(88vw,61dvh);aspect-ratio:4/5;border:10px ridge #834e2d;box-shadow:inset 0 0 38px #101021;overflow:hidden}
+#glass{background:center/cover url(village.svg);width:min(88vw,61dvh);aspect-ratio:4/5;border:10px ridge #834e2d;box-shadow:inset 0 0 38px #101021;overflow:hidden}
 #glass small{position:absolute;left:0;bottom:4%;width:100%;font-size:14px;text-shadow:0 1px 5px #081327;pointer-events:none}
 #glass canvas,.flakes,.sky{position:absolute;inset:0;width:100%;height:100%}
 .flakes i{position:absolute;border-radius:50%;background:white;animation:snowfall linear infinite}
@@ -393,17 +393,8 @@ body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
 .album output{min-width:45px;text-align:center;letter-spacing:.1em}
 @media(max-height:540px){[data-kind=hanging] .album .art{height:68dvh}.album nav{top:calc(100% + 6px)}}
 
-.draft{position:absolute;display:block;z-index:2;width:min(10vw,19dvh);padding:2px;background:#fff1cf;box-shadow:1px 3px 2px #753912bb,4px 7px 10px #3910007a;transform:translate(-50%,-50%) perspective(760px) rotateX(42deg) rotateZ(var(--angle));touch-action:manipulation}
-.draft[hidden]{display:none}
-.draft canvas{display:block;width:100%;filter:sepia(.18) brightness(.96)}
-.studioPreview{left:33%;top:74.8%;--angle:9deg}
-.fountainPreview{left:72%;top:74%;--angle:-7deg}
-.studioUsed .study{visibility:hidden}
-.lightsOff .draft{filter:brightness(.53)}
-@media(max-aspect-ratio:1/1){
- .draft{width:min(16vw,10dvh);top:69.7%}
- .studioPreview{left:22%;--angle:6deg}
- .fountainPreview{left:80%;--angle:-5deg}
- .fountainUsed .fountain{left:61.6%;transform:rotate(81deg)}
-}
+.study canvas:not([hidden]){display:block;width:100%;filter:sepia(.23) brightness(.96)}
+.study:has(canvas:not([hidden])){width:55%;top:-2%;transform:rotate(12deg)}
+.tin{z-index:1}
+.studio:after{z-index:2}
 .room .fountain:focus:not(:focus-visible){outline:none}
