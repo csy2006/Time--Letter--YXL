@@ -6,10 +6,18 @@
   <meta name="theme-color" content="#f0e4cb">
   <meta name="description" content="达斯你">
   <title>达斯你</title>
-  <link rel="stylesheet" href="styles.css?v=cord2">
+  <link rel="stylesheet" href="styles.css?v=secrets1">
 </head>
 <body class="is-locked">
   <div class="room">
+    <div class="bulbs" aria-hidden="true"></div>
+    <button class="spot window" aria-label="靠近窗户"></button>
+    <button class="spot lights" aria-label="切换灯带"></button>
+    <button class="spot lightLeft" aria-label="切换树枝灯带"></button>
+    <button class="spot books" aria-label="翻开书本"></button>
+    <button class="spot cup" aria-label="晃动热饮"></button>
+    <button class="spot tissue" aria-label="抽一张纸巾"></button>
+    <button class="spot apple" aria-label="拿起苹果"></button>
     <div class="garland" aria-hidden="true"></div>
     <button type="button" id="lamp" aria-label="关闭台灯" aria-pressed="true"><span></span><i class="stem"></i><i class="base"></i></button>
     <script>
@@ -129,9 +137,21 @@
   <script src="script.js"></script>
   <dialog id="viewer" aria-label="查看桌上物品">
     <button class="dismiss" aria-label="放回原位">×</button>
-    <div class="display"><img class="art" src="sheep.svg" alt="星空下的羊"><img class="photo" src="portrait.svg" alt="雪景人像"><div class="toy"><img src="bear.svg" alt="小熊"></div></div>
+    <div class="display"><img class="art" src="sheep.svg" alt="星空下的羊"><img class="photo" src="portrait.svg" alt="雪景人像"><div class="toy"><img src="bear.svg" alt="小熊"></div>    <section class="activity" id="glass"><div class="flakes"></div><canvas width="900" height="1125" aria-label="在雾气上画画"></canvas><small>用指尖在雾气上写写看</small></section>
+    <section class="activity" id="journal">
+      <div class="page"><span>12 · 24</span><p>夹在书里的小纸条</p><em>说好要平安顺遂，<br>那就每年都算数。</em></div>
+      <div class="page"><b>✦</b></div><div class="cover">✦<br>冬日手记</div>
+      <button class="pass" id="renew"><span class="serial">No. 0130　✦　YXL</span><strong>贵 人 卡</strong><span id="validity">有效期至 2026.12.31</span><span id="action">点击续期 ↻</span></button>
+    </section>
+    <section class="activity" id="pad"><div class="pigments"></div><canvas width="960" height="1120" aria-label="写字画画的纸"></canvas>
+    <div class="tools"><input type="range" aria-label="笔触粗细" min="2" max="50" value="9"><button id="undo">撤销</button><button id="wipe">清空</button><button id="save">保存图片</button></div></section>
+    <section class="activity" id="fruit"><div id="orb" tabindex="0" role="button" aria-label="转动苹果"><span>平安喜乐</span></div><button id="turnFruit">翻到背面 ↻</button><p aria-live="polite"></p></section>
+    <div class="inscription">祝你早日看上<br>檀健次的演唱会！<br><br>♫</div>
+    <button class="flipPhoto" aria-label="翻转相框">↻</button>
+    <div class="sky" aria-hidden="true"></div>
+</div>
     <span class="rotateHint">↶　↷</span>
   </dialog>
-  <script src="viewer.js?v=tail1"></script>
+  <script src="viewer.js?v=secrets1"></script>
 </body>
 </html>
