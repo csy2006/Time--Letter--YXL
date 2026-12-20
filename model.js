@@ -520,7 +520,7 @@ orb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn()}};
 $('#turnFruit').onclick=turn;
 let flightTimer;
 function startActivity(k){
- if(k==="hanging"){slide=0;swipe=null;changePhoto(0);}
+ if(k==="hanging"){swipe=null;changePhoto(0);}
  if(k==='teddy')bearHint();
  if(k==='apple'){
   try{rotateFruit ||= buildFruit()}catch{
@@ -535,6 +535,12 @@ function startActivity(k){
  }
 }
 function stopActivity(){
+ if(dialog.dataset.kind==='hanging'){
+  const cover=$('.cloth img');
+  cover.src=photos[slide].src;cover.alt=photos[slide].alt;
+ }
+ if(['studio','fountain'].includes(dialog.dataset.kind))displayDraft(kind);
+
  clearTimeout(resetHint);clearInterval(fading);clearInterval(flightTimer);cancelAnimationFrame(raf);
  cancelAnimationFrame(motionFrame);hold=nod=0;taps=0;line=null;press=null;
  dialog.classList.remove('turned','hugging');
@@ -567,3 +573,25 @@ dialog.addEventListener('keydown',e=>{
   e.preventDefault();changePhoto(e.key==='ArrowLeft'?-1:1);
  }
 });
+
+// Keep previews local to this page. The stroke lists remain editable.
+const previews={};
+for(const id of ['studio','fountain']){
+ const btn=document.createElement('button');
+ btn.className='draft '+id+'Preview';
+ btn.hidden=true;
+ btn.setAttribute('aria-label',id==='studio'?'继续画画':'继续写字');
+ const sheet=document.createElement('canvas');
+ sheet.width=480;sheet.height=560;
+ btn.append(sheet);room.append(btn);
+ btn.onclick=()=>$('.room .'+id).dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ previews[id]=btn;
+}
+function displayDraft(id){
+ const preview=previews[id];
+ preview.hidden=!drafts[id].length;
+ room.classList.toggle(id+'Used',!preview.hidden);
+ if(preview.hidden)return;
+ const ctx=preview.firstChild.getContext('2d');
+ ctx.drawImage(paper,0,0,480,560);
+}
