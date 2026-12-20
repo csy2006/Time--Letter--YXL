@@ -220,6 +220,7 @@ const CONFIG = {
       model?.remove();
       model = null;
       letter.classList.remove("moving");
+      if (!opened) body.classList.remove("lifted");
       if (opened) $("foldBtn").focus({preventScroll:true});
     }
     advance(last);
@@ -258,11 +259,29 @@ const CONFIG = {
     }
   }
 
-  $("envelope").onclick = () => show(true);
+  let flying = false;
+  function sizeMail(){
+    const w = innerWidth, h = innerHeight;
+    const plane = w <= h ? Math.min(w*.42,h*.27) : Math.min(w*.19,h*.35);
+    $("mail").style.setProperty("--desk-scale",plane/$("mail").offsetWidth);
+  }
+  sizeMail();
+  window.addEventListener("resize",sizeMail);
+  function collect() {
+    if (opened || flying || progress) return;
+    flying = true;
+    rustle();
+    body.classList.add("lifted");
+    setTimeout(() => {
+      flying = false;
+      show(true);
+    },reduced.matches ? 0 : 970);
+  }
+  $("envelope").onclick = collect;
   $("envelope").onkeydown = e => {
     if (["Enter"," "].includes(e.key)) {
       e.preventDefault();
-      show(true);
+      collect();
     }
   };
   document.addEventListener("keydown",e => { if (e.key === "Escape") show(false); });
