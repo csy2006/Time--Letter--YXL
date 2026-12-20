@@ -10,7 +10,6 @@
 </head>
 <body class="is-locked">
   <div id="snow" aria-hidden="true"></div>
-  <button id="music" aria-label="背景音乐" aria-pressed="false">♫</button>
   <main class="scene">
     <!-- 信件区域：信纸在上、信封在下，动画由 script.js 触发 -->
     <section class="mail" id="mail" aria-label="达斯你">
@@ -40,8 +39,9 @@
       <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="点击拆开信封">
         <div class="env-back"></div>
         <div class="env-front"></div>
-        <div class="env-flap"></div>
-        <div class="env-seal" aria-hidden="true">YXL</div>
+        <div class="env-flap">
+          <div class="env-seal" aria-hidden="true">YXL</div>
+        </div>
       </div>
 
     </section>
