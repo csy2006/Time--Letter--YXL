@@ -28,8 +28,6 @@ const CONFIG = {
     second: 0
   },
 
-  // true = 跳过时间判断，直接显示正文（调试/预览用；想按时解锁改回 false）
-  forceUnlock: false,
 
   // 是否禁止访客复制 / 长按选中信件文字（true = 禁止）
   disableCopy: true
@@ -98,7 +96,7 @@ const CONFIG = {
   }
 
   function formatCountdown(ms) {
-    const total = Math.max(0, Math.floor(ms / 1000));
+    const total = Math.max(0, Math.ceil(ms / 1000));
     const days = Math.floor(total / 86400);
     const hours = Math.floor((total % 86400) / 3600);
     const minutes = Math.floor((total % 3600) / 60);
@@ -106,90 +104,160 @@ const CONFIG = {
     return `${days} 天 ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   }
 
-  // ---------- 拆封 / 收封（可反复切换） ----------
-  // body.is-open 决定状态：加上=拆封并抽出信纸，移除=信纸缩回、翻盖合上
-  function openLetter() {
-    document.body.classList.add("is-open");
+  const body = document.body;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const deadline = getUnlockDate();
+  const content = $("letterContent");
+  let opened = false, unlocked = false, attempts = 0, notice, timer;
+  let audio, track, gain, beat = 0;
+
+  function sound() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    audio ||= new Context();
+    audio.resume().catch(() => {});
+    return audio;
   }
 
-  function closeLetter() {
-    document.body.classList.remove("is-open");
+  function rustle() {
+    if (!sound()) return;
+    const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * .42), audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < data.length; i++) {
+      last = .82 * last + .18 * (Math.random() - .5);
+      data[i] = last * .46 * Math.sin(Math.PI * i / data.length) ** 2;
+    }
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.connect(audio.destination);
+    src.start();
   }
 
-  function bindMailInteraction() {
-    const envelope = $("envelope");
-    const foldBtn = $("foldBtn");
-    // 点信封拆封
-    envelope.addEventListener("click", openLetter);
-    envelope.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openLetter();
+  function chime() {
+    const hz = [392,494,587,740,659,587,494,0,330,392,494,587,523,494,392,0][beat++ % 16];
+    if (!hz) return;
+    const osc = audio.createOscillator(), volume = audio.createGain(), t = audio.currentTime;
+    osc.frequency.value = hz;
+    volume.gain.setValueAtTime(0,t);
+    volume.gain.linearRampToValueAtTime(.055,t+.04);
+    volume.gain.exponentialRampToValueAtTime(.0001,t+2);
+    osc.connect(volume).connect(gain);
+    osc.start(); osc.stop(t+2);
+  }
+
+  $("music").onclick = () => {
+    if (track) {
+      clearInterval(track);
+      track = null;
+      gain.gain.setTargetAtTime(0,audio.currentTime,.04);
+    } else if (sound()) {
+      gain = audio.createGain();
+      gain.connect(audio.destination);
+      chime();
+      track = setInterval(chime,720);
+    }
+    $("music").setAttribute("aria-pressed",String(!!track));
+  };
+
+  function notify(message) {
+    clearTimeout(notice);
+    $("note").textContent = message;
+    notice = setTimeout(() => $("note").textContent = "",2100);
+  }
+
+  function show(open) {
+    if (open === opened) return;
+    opened = open;
+    rustle();
+    body.classList.toggle("is-open",open);
+    $("letter").inert = !open;
+    $("envelope").inert = open;
+    $("envelope").setAttribute("aria-expanded",String(open));
+    $(open ? "foldBtn" : "envelope").focus({preventScroll:true});
+    if (!open) {
+      body.classList.remove("reveal");
+      clearTimeout(notice);
+      $("note").textContent = "";
+    } else {
+      content.scrollTop = 0;
+      if (!unlocked && ++attempts >= 3)
+        notify(attempts % 2 ? "都说了还没到时间！" : "又来偷看啦？");
+      if (unlocked) {
+        try {
+          if (localStorage.getItem("read-" + deadline.getTime())) notify("你又来看这封信啦");
+          localStorage.setItem("read-" + deadline.getTime(),"1");
+        } catch {}
       }
-    });
-    // 点「收回信件」把信纸收回信封
-    foldBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      closeLetter();
-    });
+    }
   }
 
-  // ---------- 解锁状态控制 ----------
-  let unlocked = false;
-  let timer = null;
+  $("envelope").onclick = () => show(true);
+  $("envelope").onkeydown = e => {
+    if (["Enter"," "].includes(e.key)) {
+      e.preventDefault();
+      show(true);
+    }
+  };
+  document.addEventListener("keydown",e => { if (e.key === "Escape") show(false); });
+  const fold = $("foldBtn");
+  fold.onclick = () => show(false);
+  let y;
+  fold.onpointerdown = e => {
+    y = e.clientY;
+    fold.setPointerCapture(e.pointerId);
+  };
+  fold.onpointerup = e => { if (e.clientY - y > 45) show(false); };
 
-  function unlock() {
+  function tick() {
     if (unlocked) return;
-    unlocked = true;
-    document.body.classList.remove("is-locked");
-    document.body.classList.add("is-unlocked");
-    const content = $("letterContent");
-    if (content) content.removeAttribute("aria-hidden");
-    if (timer !== null) {
-      clearInterval(timer);
-      timer = null;
-    }
-  }
-
-  function init() {
-    renderLetter();
-    applyCopyProtection();
-
-    const unlockDate = getUnlockDate();
-    // 本地预览用：?preview=unlocked 看解锁效果，?preview=locked 看遮罩效果
-    const preview = new URLSearchParams(location.search).get("preview");
-
-    $("lockTime").textContent = `可查看时间：${formatUnlockTime(unlockDate)}`;
-
-    function tick() {
-      const diff = unlockDate.getTime() - Date.now();
-      if (preview === "unlocked" || CONFIG.forceUnlock || diff <= 0) {
-        unlock();
-      } else {
-        $("lockCountdown").textContent = formatCountdown(diff);
+    const diff = deadline.getTime() - Date.now();
+    if (diff > 0) {
+      const display = $("lockCountdown");
+      const next = formatCountdown(diff);
+      if (next !== display.textContent) {
+        display.textContent = next;
+        if (opened && !reduced.matches && display.animate)
+          display.animate([{transform:"translateY(2px)",opacity:.75},{transform:"none",opacity:1}],240);
       }
+      body.classList.toggle("soon",diff <= 10000);
+      return;
     }
-
-    tick();
-    // 每秒检测：即使页面长时间开着，跨过解锁时刻也会自动移除遮罩
-    timer = setInterval(tick, 1000);
-    // 从后台切回前台时立即补一次检测（后台标签页定时器会被浏览器节流）
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) tick();
-    });
-
-    bindMailInteraction();
-    // 首屏自动拆封：下一帧再加 class，确保初始样式已应用、过渡才会播放
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (!document.body.classList.contains("is-open")) openLetter();
-      });
-    });
+    unlocked = true;
+    clearInterval(timer);
+    renderLetter();
+    content.removeAttribute("aria-hidden");
+    content.tabIndex = 0;
+    body.classList.remove("is-locked","soon");
+    body.classList.add("is-unlocked");
+    if (opened) {
+      body.classList.add("reveal");
+      notify("好啦，现在可以看了。");
+    }
+    if ("IntersectionObserver" in window && !reduced.matches) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (opened && entry.isIntersecting) {
+          entry.target.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0)"}],1250);
+          observer.disconnect();
+        }
+      },{root:content,threshold:.8});
+      observer.observe($("letterSign"));
+    }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
+  for (let n=0;n<36;n++) {
+    const flake = document.createElement("i");
+    const size = 2 + Math.random()*4;
+    Object.assign(flake.style,{
+      width:size+"px",height:size+"px",left:Math.random()*100+"%",
+      opacity:.3+Math.random()*.65,animationDuration:10+Math.random()*16+"s",
+      animationDelay:-Math.random()*24+"s"
+    });
+    $("snow").append(flake);
   }
+  applyCopyProtection();
+  $("lockTime").textContent = `可查看时间：${formatUnlockTime(deadline)}`;
+  timer = setInterval(tick, 250);
+  tick();
+  document.addEventListener("visibilitychange",() => { if (!document.hidden) tick(); });
 })();
