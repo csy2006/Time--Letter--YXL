@@ -404,15 +404,69 @@ body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
  background:radial-gradient(ellipse 34% 61% at 50% -7%,#ffe4ab38,transparent 95%),radial-gradient(ellipse 16% 24% at 50% -6%,#ffdda639,transparent),radial-gradient(ellipse 35% 40% at 50% 34%,#ffc47712,transparent)}
 .lightsOff .ceiling{opacity:1}
 .lightsOff .cloth{filter:brightness(.63) saturate(.78)}
-.hanging{top:11.5%;width:min(35dvh,26vw);filter:drop-shadow(4px 8px 7px #421e0d78)}
-.roll:after{box-shadow:0 2px 3px #35170280,2px 9px 12px #51220f4d}
+
+/* Desktop monitor with a weighted base on the rear edge of the desk. */
+#monitor{position:absolute;left:50%;bottom:31.5%;width:min(27vw,25dvh);aspect-ratio:1.94;transform:translateX(-50%);padding:0;container-type:inline-size;z-index:2;filter:drop-shadow(2px 3px 3px #2a0b0570);color:#fff;text-align:left;font-family:system-ui,sans-serif}
+.stand{position:absolute;inset:77% 45% 3%;background:linear-gradient(90deg,#594636,#302821 15%,#554c43,#271f17)}
+.stand:after{content:"";position:absolute;bottom:-14%;height:37%;width:330%;left:-115%;background:linear-gradient(#201a15,#695645 65%,#281809 80%);clip-path:polygon(14% 0,86% 0,100% 76%,99% 100%,1% 100%,0 76%)}
+.bezel{position:absolute;inset:0 0 14%;border:1.8cqw solid #241d19;border-bottom-width:3cqw;box-shadow:0 0 0 1px #795239,inset 0 0 5px #000,0 1px 1px #140901;background:#151315;border-radius:2.5cqw;overflow:hidden}
+.deskBar{display:block;background:#382e29;color:#e7cbb2;font:3.2cqw/1.6 system-ui;padding:0 3%}
+.deskBar time{float:right}
+.deskNews{display:flex;height:86%;align-items:center;gap:5%;font:4.4cqw/1.45 system-ui}
+.deskNews img{width:49%;height:100%;object-fit:cover}
+.deskNews small{color:#ff795f;font-size:3.2cqw}
+.deskNews b{display:block;font-size:7cqw}
+.bezel:after{content:"";position:absolute;inset:0;background:linear-gradient(126deg,#ffda9a38,transparent 44%);box-shadow:inset 0 0 4px #28140c}
+#monitor:after{content:"↗";position:absolute;bottom:15%;right:1%;font-size:7cqw;color:#ffc690;animation:glint 4s infinite}
+.lightsOff #monitor{filter:drop-shadow(0 0 13px #ff713542)}
+.hanging #rollToggle{top:calc(100% - 26px)}
+.hanging #rollToggle:before{display:none}
+.hanging .folded #rollToggle{top:100%}
+body:not(.lifted) .hint{top:calc(var(--level) - var(--plane)*.16 - 19px);left:calc(50% - var(--plane)*.34)}
 @media(max-aspect-ratio:1/1){
- .hanging{top:13.5%;width:min(42vw,25dvh);left:51.5%}
+ #monitor{width:min(37vw,26dvh);bottom:37%;aspect-ratio:1.63}
+ .deskNews{font-size:4.7cqw}
 }
-@media(max-height:560px) and (orientation:landscape){
- .hanging{top:9%;width:31dvh}
+#concert{width:min(860px,94vw);padding:0;border:1px solid #69574b;border-radius:14px;background:#171618;color:#f6efe6;max-height:91dvh;overflow:auto;font:15px/1.55 system-ui,sans-serif;box-shadow:0 20px 90px #0009}
+#concert::backdrop{background:#180e0a99;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#concert header{position:sticky;top:0;background:#302b29;border-bottom:1px solid #ffffff18;display:flex;align-items:center;font-size:12px;color:#e8d6c9;padding-left:16px;z-index:1}
+#concert header span{font-size:9px;color:#ed795d;letter-spacing:2px}
+#concert header button{margin-left:auto;color:white;font:24px Georgia;width:46px;height:40px}
+.tourBody:not([hidden]){display:grid;grid-template-columns:46% 54%}
+.bill{background:#060504;display:grid;place-items:center;overflow:hidden}
+.bill img{display:block;width:142%;max-width:none;justify-self:center}
+.tourBody section,.keepsake{padding:clamp(18px,3vw,34px)}
+.byline{font:600 11px monospace;letter-spacing:.12em;color:#ff785d}
+.tourBody h1{font-size:clamp(21px,3vw,32px);line-height:1.3;margin:12px 0 4px}
+.tourBody p{margin:0;color:#d4bfae}
+.dates,.tourActions{display:flex;gap:9px}
+.dates{margin:22px 0 12px}
+#concert :is(.dates,.tourActions)>*{flex:1;color:#f9ece1;background:#282526;border:1px solid #ffffff24;border-radius:7px;padding:10px 3px;text-align:center;text-decoration:none;font-size:14px}
+#concert .dates button{font:600 18px system-ui}
+#concert .dates small{font:12px system-ui}
+#concert .dates [aria-pressed=true]{background:#421f1d;border-color:#f36a50;color:#ffb49b}
+#concert .tourActions>:last-child{background:#e0452c;color:white}
+#concert dl{display:grid;grid-template-columns:3em auto;font-size:14px;row-gap:8px;margin:17px 0}
+#concert dt{color:#ae9f96}
+#concert dd{margin:0}
+#concert dd a{color:#f49980;text-underline-offset:3px}
+#tourClock{color:#ffc499;font-variant-numeric:tabular-nums;font-size:14px;border-top:1px solid #ffffff22;padding:13px 0}
+.keepsake canvas{width:100%;margin-bottom:14px;border-radius:8px}
+@media(max-width:690px){
+ .tourBody:not([hidden]){display:block}
+ .bill img{width:auto;height:min(29dvh,67vw)}
+ .dates{margin-top:12px}
+ #concert dl{margin:12px 0;font-size:13px}
 }
-@media(max-aspect-ratio:1/2){.hanging{top:16%}}
-@media(min-aspect-ratio:1001/1000){
- .hanging{width:min(35dvh,26vw,max(24dvh,calc(42dvh - 66px)))}
+.bill img{width:132%;translate:-1.45% 0}
+@media(max-width:690px){.bill img{width:auto;translate:-3% 0}}
+@media(max-aspect-ratio:1/1){
+ #monitor{left:52%;width:min(34vw,24dvh);aspect-ratio:1.17}
+ .bezel{bottom:26%}
+ .stand{top:67%}
+ .stand:after{height:21%;bottom:-7%}
+ .teddy{z-index:3}
+ .deskNews{height:88%}
+ .deskNews img{object-fit:contain}
+ .deskNews b{font-size:7.6cqw;margin-bottom:2cqw}
 }
