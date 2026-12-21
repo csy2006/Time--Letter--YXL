@@ -521,7 +521,7 @@ $('#turnFruit').onclick=turn;
 let flightTimer;
 function startActivity(k){
  if(k==="hanging"){swipe=null;changePhoto(0);}
- if(k==='teddy')bearHint();
+ if(k==='teddy'){hold=room.querySelector('.teddy').classList.contains('hug')?1:0;bearHint(0,!!hold)}
  if(k==='apple'){
   try{rotateFruit ||= buildFruit()}catch{
    orb.classList.add('flat');rotateFruit=a=>orb.classList.toggle('back',Math.cos(a)<0);
@@ -535,6 +535,14 @@ function startActivity(k){
  }
 }
 function stopActivity(){
+ if(dialog.dataset.kind==='teddy'&&draw){
+  const seat=$('.teddy');
+  seat.classList.toggle('hug',hold>.5);
+  if(hold>.5){
+   hold=1;spin=0;tilt=0;draw();
+   seat.querySelector('img').src=toy.querySelector('canvas').toDataURL();
+  }else seat.querySelector('img').src=skinURL;
+ }
  if(dialog.dataset.kind==='hanging'){
   const cover=$('.cloth img');
   cover.src=photos[slide].src;cover.alt=photos[slide].alt;
