@@ -398,3 +398,21 @@ body:not(.lifted) .hint{pointer-events:auto;cursor:pointer;z-index:3}
 .tin{z-index:1}
 .studio:after{z-index:2}
 .room .fountain:focus:not(:focus-visible){outline:none}
+
+/* Soft reflected light on the wall, beneath the interactive objects. */
+.ceiling{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.15s ease;
+ background:radial-gradient(ellipse 34% 61% at 50% -7%,#ffe4ab38,transparent 95%),radial-gradient(ellipse 16% 24% at 50% -6%,#ffdda639,transparent),radial-gradient(ellipse 35% 40% at 50% 34%,#ffc47712,transparent)}
+.lightsOff .ceiling{opacity:1}
+.lightsOff .cloth{filter:brightness(.63) saturate(.78)}
+.hanging{top:11.5%;width:min(35dvh,26vw);filter:drop-shadow(4px 8px 7px #421e0d78)}
+.roll:after{box-shadow:0 2px 3px #35170280,2px 9px 12px #51220f4d}
+@media(max-aspect-ratio:1/1){
+ .hanging{top:13.5%;width:min(42vw,25dvh);left:51.5%}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .hanging{top:9%;width:31dvh}
+}
+@media(max-aspect-ratio:1/2){.hanging{top:16%}}
+@media(min-aspect-ratio:1001/1000){
+ .hanging{width:min(35dvh,26vw,max(24dvh,calc(42dvh - 66px)))}
+}
