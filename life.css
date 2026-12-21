@@ -15,11 +15,6 @@
 .desktop section button:first-child:before{background:url(tour.png) center/cover;clip-path:none}
 .desktop section button:nth-child(3):before{background:url(snow1.jpg) center/cover;clip-path:none;border:2px solid white}
 .desktop section button:nth-child(4):before{clip-path:polygon(14% 0,86% 0,77% 100%,23% 100%);background:repeating-linear-gradient(90deg,#eee8,#fff6 4px,#fff9 6px)}
-.atelier.drawer{background:repeating-linear-gradient(2deg,#34160814,transparent 4px),linear-gradient(#431e0c,#985729);color:#ffedcf;border:9px ridge #89532a}
-.drawer[open]{animation:pullOut .75s both}
-@keyframes pullOut{from{transform:perspective(900px) translateY(35vh) rotateX(52deg) scale(.53);opacity:0}}
-.drawer section button{background:#f4dfb8;color:#452914;rotate:-3deg;box-shadow:0 6px 10px #29100088}
-.drawer section button:nth-child(even){rotate:4deg}
 .atelier .postcard{display:block;width:80%;aspect-ratio:4/5;background:center/cover;border:10px solid ivory;border-bottom-width:30px;margin:auto;box-shadow:0 9px 19px #55301255;rotate:-4deg;transition:transform .65s;transform-style:preserve-3d}
 .postcard span{position:absolute;inset:-1px;transform:rotateY(180deg) translateZ(1px);background:ivory;display:grid;place-items:center;backface-visibility:hidden}
 .postcard.reverse{transform:perspective(800px) rotateY(180deg)}
@@ -36,8 +31,8 @@
 #pad .reference.small{width:9%}
 #pad .reference[hidden],.repair[hidden]{display:none}
 .room,.scene,.hint{transform-origin:50% 72%;transition:scale 1.05s var(--ease),filter .85s,transform 1s var(--ease)}
-.sitting:not(.lifted) :is(.room,.scene){scale:1.09}
-.sitting:not(.lifted) .hint{translate:-.5vw 0}
+
+
 .touchZone{position:absolute;z-index:2;touch-action:manipulation;padding:0}
 .touchZone:focus-visible{outline:1px solid #ffe2a7}
 .touchZone:after{content:'';position:absolute;inset:30%;opacity:0;background:radial-gradient(ellipse,#fff7cb,transparent 68%);pointer-events:none}
@@ -133,3 +128,32 @@
 @media(max-aspect-ratio:1/1){
  .room .wool{mask-image:radial-gradient(ellipse 16% 14% at 62% 97%,black 24%,transparent 95%);-webkit-mask-image:radial-gradient(ellipse 16% 14% at 62% 97%,black 24%,transparent 95%)}
 }
+.room,.scene{translate:0 var(--follow,0px)}
+body:not(.lifted) .hint{margin-top:var(--follow,0px)}
+.deskDrawer{position:absolute;z-index:10;top:86%;right:1%;width:32%;filter:drop-shadow(0 10px 10px #130603cc);opacity:clamp(0,var(--pull)*7,1)}
+.well{display:flex;align-items:center;justify-content:space-evenly;height:20dvh;transform-origin:top;transform:scaleY(var(--pull));border:7px ridge #9b5326;background:repeating-linear-gradient(1deg,#0001,transparent 3px),linear-gradient(#210b02,#8c4923);box-shadow:inset 0 8px 20px #180701}
+.well button{background:#f3dcaf;color:#462515;font:13px serif;padding:8px 4px;rotate:-5deg;box-shadow:2px 3px 6px #1005}
+.well button:nth-child(even){rotate:6deg}
+.well button:before{content:'✉';display:block;font:24px Georgia}
+.well button:nth-child(2):before{content:'✧'}
+.well button:nth-child(3):before{content:'⚿'}
+.well button:last-child:before{content:'↻'}
+.drawerFront{display:block;width:100%;height:10dvh;position:absolute;top:calc(100% * var(--pull));touch-action:none;background:repeating-linear-gradient(1deg,#16070030,transparent 3px),linear-gradient(#813913,#391709);border:4px ridge #783516}
+.drawerFront:before{content:'';display:block;width:22%;margin:auto;height:10px;border-radius:10px;background:linear-gradient(#ffd18b,#8f511d,#351004);box-shadow:0 4px 4px #130703}
+@media(max-aspect-ratio:1/1){.deskDrawer{width:96%;right:2%;top:78%}.drawerFront:before{margin-right:3%;width:12%}}
+body{background:linear-gradient(#37200f 75%,#160703)}
+.sitting:not(.lifted) :is(.room,.scene){scale:1.44;transform:perspective(110dvh) rotateX(16deg) translateY(9.6dvh)}
+.sitting:not(.lifted) .hint{visibility:hidden}
+.seatControls{display:none;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;background:#281206d9;border-radius:30px;border:1px solid #f4ca8d77;white-space:nowrap}
+.sitting:not(.lifted) .seatControls{display:flex}
+.seatControls button{height:44px;padding:0 18px;color:#ffe5bb;font-size:14px}
+.sitting .room .sit,.sitting .room .blanket,.sitting .room .pull{pointer-events:none}
+@media(min-aspect-ratio:1/1){.sitting:not(.lifted) :is(.room,.scene){scale:1.56;transform:perspective(115dvh) rotateX(20deg) translateY(5dvh)}}
+
+@media(min-aspect-ratio:1/1){
+ .well button{font-size:clamp(10px,1.45vw,13px);padding:4px 2px;white-space:nowrap}
+ .well button:before{font-size:min(5dvh,22px)}
+ .deskDrawer{width:max(32%,248px)}
+ .room{box-shadow:0 5vh 10vh #180905}
+}
+@media(min-aspect-ratio:1/1){.seatControls{left:2vw;transform:none;bottom:2dvh}.seatControls button{padding:0 10px}}

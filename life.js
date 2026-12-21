@@ -41,7 +41,7 @@ function message(t){
 }
 // The chair is already in the room image. Move the viewpoint only.
 zone('sit','拉开椅子或起身',[24,89,23,11],[7,86,29,14],()=>{
- body.classList.toggle('sitting');
+ body.classList.add('sitting');
 });
 const wool=el('div',room,'fragment wool');
 const blanket=zone('blanket','拖动毛毯',[49,88,18,12],[41,85,43,15],null);
@@ -75,19 +75,69 @@ function future(){
   if(store('letter',{when:date.value,text:note.value}))future()
  })
 }
-function drawer(){
- page('书桌抽屉','drawer');
- act('✉  牛皮纸信封',future);act('✧  星星玻璃瓶',wishes);
- act('♧  黄铜钥匙',()=>{page('钥匙背面的刻字');line('电脑里的小秘密，钥匙是贵人卡上的四位编号。')});
- act('恢复桌面摆放',resetLayout)
+// Reveal the drawer from the desk lip as the viewpoint follows the pull.
+const tray=el('section',room,'deskDrawer');
+tray.ariaLabel='书桌抽屉';
+const well=el('div',tray,'well');
+const contents=[
+ ['牛皮纸信封',future],['星星玻璃瓶',wishes],
+ ['黄铜钥匙',()=>{page('钥匙背面的刻字');line('电脑里的小秘密，钥匙是贵人卡上的四位编号。')}],
+ ['恢复摆放',()=>{resetLayout();settle(false)}]
+];
+contents.forEach(([name,fn])=>button(well,name,fn));
+const handle=zone('pull','拉开抽屉',[69,86,30,13],[83,77,17,9],null);
+const front=button(tray,'',null,'drawerFront');
+front.ariaLabel='推回抽屉';
+let amount=0,opened=false,frameId;
+function slide(value){
+ amount=value;
+ room.style.setProperty('--pull',value);
+ body.style.setProperty('--follow',(-value*(compact.matches?12:18))+'dvh');
+ tray.style.visibility=value>0?'visible':'hidden';
+ handle.style.visibility=value>0?'hidden':'visible';
 }
-const handle=zone('pull','拉开抽屉',[69,86,30,13],[84,78,16,16],drawer);
-handle.onpointerdown=e=>{
- handle.setPointerCapture(e.pointerId);
- handle.onpointermove=p=>handle.style.translate='0 '+Math.max(0,Math.min(12,(p.clientY-e.clientY)*.4))+'px';
- handle.onpointerup=p=>{if(p.clientY-e.clientY>18)drawer()};
- handle.onlostpointercapture=()=>{handle.onpointermove=null;handle.style.translate=''}
-};
+function settle(next){
+ cancelAnimationFrame(frameId);
+ opened=next;well.inert=!next;handle.setAttribute('aria-expanded',String(next));
+ const from=amount,start=performance.now(),duration=still.matches?0:260+460*Math.abs(+next-from);
+ function tick(now){
+  const t=duration?Math.min(1,(now-start)/duration):1;
+  slide(from+(+next-from)*t*t*(3-2*t));
+  if(t<1)frameId=requestAnimationFrame(tick);
+ }
+ frameId=requestAnimationFrame(tick)
+}
+for(const grip of [front,handle]){
+ grip.onclick=e=>{if(!e.detail)settle(!opened)};
+ grip.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  cancelAnimationFrame(frameId);
+  const from=amount,start=e.clientY;
+  room.setPointerCapture(e.pointerId);
+  let dragged=false;
+  room.onpointermove=p=>{
+   const distance=p.clientY-start;
+   if(Math.abs(distance)>5)dragged=true;
+   if(dragged)slide(Math.max(0,Math.min(1,from+distance/Math.min(innerHeight*.18,116))))
+  };
+  room.onlostpointercapture=()=>{
+   room.onpointermove=room.onlostpointercapture=null;
+   settle(dragged?amount>.5:!opened)
+  }
+ }
+}
+slide(0);
+const seated=el('nav',body,'seatControls');
+button(seated,'起身',()=>body.classList.remove('sitting'));
+button(seated,'拉开抽屉',()=>{
+ body.classList.remove('sitting');
+ settle(true)
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!$('dialog[open]'))settle(false)});
+document.addEventListener('pointerdown',e=>{
+ if(opened&&!tray.contains(e.target)&&!$('dialog[open]'))settle(false)
+},true);
+compact.addEventListener('change',()=>slide(amount));
 function wishes(){
  page('星星玻璃瓶');const list=read('stars',[]);if(!list.length)line('等一颗流星划过窗前，轻轻碰它一下。');
  list.forEach(w=>line('✧  '+w))
