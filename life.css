@@ -6,7 +6,7 @@
 .atelier p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 1em}
 .atelier section button{border:1px solid #8f5c2a55;border-radius:6px;padding:10px 14px;min-height:44px;color:inherit;background:#fffffa5c;margin:5px;font:inherit;transition:translate .36s}
 .atelier section button:hover{translate:0 -3px}
-.atelier :is(input,textarea){width:100%;padding:10px;font:16px serif;border:1px solid #ad9063;background:#fff9e4;color:#472818;margin:0 auto 12px;display:block}
+.atelier :is(input,textarea){box-sizing:border-box;min-width:0;max-width:100%;width:100%;padding:10px;font:16px serif;border:1px solid #ad9063;background:#fff9e4;color:#472818;margin:0 auto 12px;display:block}
 .atelier textarea{min-height:136px;line-height:1.7}
 .atelier.desktop{background:linear-gradient(135deg,#191516d9,#1e1719aa),url(village.svg) center/cover;color:#fff6e8;border-color:#ebdab45e;font:14px system-ui}
 .desktop section{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 8px;gap:12px 0}
@@ -46,7 +46,6 @@
 .fragment,.repair,.shelfShade{position:absolute;inset:0;background:inherit;pointer-events:none}
 .fragment{opacity:0}
 .blanket{touch-action:none}
-.wool,.seat{transform-origin:50% 90%}
 .flowers{transform-origin:86% 26%}
 .room:has(.blanket:active) .wool,.room .fragment.moved,.room .fragment.playing{opacity:1}
 .lightsOff .fragment,.lightsOff .repair{filter:brightness(.45)}
@@ -113,7 +112,6 @@
 .room.airy .leaves{opacity:.45}
 .room.airy[data-light="3"] .leaves{opacity:0}
 .airy .study{transform-origin:bottom left}
-.room .seat,.room .wool{filter:drop-shadow(0 3px 4px #210c0255)}
 /* Feather the edges while keeping the corners of the frame covered. */
 .portraitPatch{mask:linear-gradient(90deg,transparent 66%,black 69.4% 77.8%,transparent 81%),linear-gradient(transparent 45%,black 48.5% 69%,transparent 73%);mask-composite:intersect}
 .room :is(.applePatch,.cupPatch){background-color:#9b6b49;background-blend-mode:multiply;filter:brightness(.71)}
@@ -126,7 +124,12 @@
 }
 .pull{touch-action:none}
 .pull:active:before{translate:0 2px}
-.sitting:not(.lifted) .room .seat{opacity:1;translate:0 4%;scale:1.12}
-.seat{transition:translate .8s,scale .8s,opacity .6s}
 .comet:before{content:'';position:absolute;top:50%;left:50%;width:32px;height:1px;background:linear-gradient(90deg,#fff3cf,transparent);transform-origin:left;rotate:-55deg}
 .room .brush:hover:after,.room .pull:hover:after,.room .shelf:hover:after{opacity:.58}
+.atelier .openDate{display:block;text-align:left;font-size:14px;margin:4px 0}
+.atelier #openDate{appearance:none;-webkit-appearance:none;text-align:left;min-height:46px}
+.atelier #openDate::-webkit-date-and-time-value{text-align:left;margin:0}
+.room .wool{mask-image:radial-gradient(ellipse 7% 12% at 57% 98%,black 24%,transparent 95%);-webkit-mask-image:radial-gradient(ellipse 7% 12% at 57% 98%,black 24%,transparent 95%)}
+@media(max-aspect-ratio:1/1){
+ .room .wool{mask-image:radial-gradient(ellipse 16% 14% at 62% 97%,black 24%,transparent 95%);-webkit-mask-image:radial-gradient(ellipse 16% 14% at 62% 97%,black 24%,transparent 95%)}
+}

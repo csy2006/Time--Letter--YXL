@@ -39,18 +39,18 @@ const layer=(name,path,mobile)=>{
 function message(t){
  const m=el('div',room,'whisper',t);setTimeout(()=>m.remove(),2800)
 }
-const chair=layer('seat','polygon(22% 100%,23% 93%,27% 88%,41% 86%,62% 87%,66% 90%,67% 100%)','polygon(4% 100%,5% 87%,12% 83%,74% 82%,88% 84%,91% 100%)');
+// The chair is already in the room image. Move the viewpoint only.
 zone('sit','拉开椅子或起身',[24,89,23,11],[7,86,29,14],()=>{
  body.classList.toggle('sitting');
- motion(chair,[{translate:'0 0'},{translate:'0 4%',scale:'1.04'},{translate:'0 0'}],1050)
 });
-const wool=layer('wool','polygon(48% 100%,49% 89%,52% 86%,64% 86%,67% 90%,66% 100%)','polygon(39% 100%,40% 87%,47% 83%,78% 82%,84% 87%,86% 100%)');
+const wool=el('div',room,'fragment wool');
 const blanket=zone('blanket','拖动毛毯',[49,88,18,12],[41,85,43,15],null);
 blanket.onpointerdown=e=>{
+ wool.getAnimations().forEach(a=>a.cancel());
  blanket.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY;
- blanket.onpointermove=p=>{wool.style.translate=Math.tanh((p.clientX-x)/80)*14+'px '+Math.tanh((p.clientY-y)/80)*20+'px'};
+ blanket.onpointermove=p=>{wool.style.translate=Math.tanh((p.clientX-x)/80)*5+'px '+Math.tanh((p.clientY-y)/80)*7+'px'};
  blanket.onlostpointercapture=()=>{
-  motion(wool,[{translate:wool.style.translate||'0 -9px'},{translate:'1px 4px'},{translate:'0 -1px'},{translate:'0 0'}],960);
+  motion(wool,[{translate:wool.style.translate||'0 -4px'},{translate:'1px 2px'},{translate:'0 -1px'},{translate:'0 0'}],960);
   wool.style.translate='';blanket.onpointermove=null
  }
 };
@@ -63,7 +63,12 @@ function future(){
  }
  line('仅保存在此浏览器，清除网站数据会丢失。时间锁不加密。');
  const note=el('textarea',content);note.placeholder='等你读到这里的时候……';note.maxLength=5000;
- const date=el('input',content);date.type='datetime-local';date.ariaLabel='开信时间';
+ const label=el('label',content,'openDate','开信时间（本地时间）');
+ label.htmlFor='openDate';
+ const date=el('input',content);date.type='datetime-local';date.id=label.htmlFor;
+ const tomorrow=new Date();
+ tomorrow.setDate(tomorrow.getDate()+1);
+ date.value=new Date(tomorrow.getTime()-tomorrow.getTimezoneOffset()*60000).toISOString().slice(0,16);
  const status=line('');
  act('封好这封信',()=>{
   if(!note.value.trim()||!(Date.parse(date.value)>Date.now())){status.textContent='写点什么，再选一个未来的时间吧。';return}
