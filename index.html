@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0e4cb">
   <meta name="description" content="达斯你">
   <title>达斯你</title>
-  <link rel="stylesheet" href="styles.css?v=wall1">
+  <link rel="stylesheet" href="styles.css?v=concert1">
 </head>
 <body class="is-locked">
   <div class="room">
@@ -88,6 +88,13 @@
       <div class="tin"><i style="--lead:#5c2725"></i><i style="--lead:#ae3930"></i><i style="--lead:#ed7231"></i><i style="--lead:#ecb333"></i><i style="--lead:#ecd8a4"></i><i style="--lead:#6f8b52"></i><i style="--lead:#235043"></i><i style="--lead:#377684"></i><i style="--lead:#38498d"></i><i style="--lead:#302749"></i></div>
     </div>
     <div class="ceiling" aria-hidden="true"></div>
+    <button id="monitor" aria-label="查看檀健次坐标之外深圳站演出资讯">
+      <span class="stand"></span>
+      <span class="bezel"><span class="deskBar">● ● ●　　演出资讯 <time></time></span>
+        <span class="deskNews"><img src="tour.png" alt=""><span><small>JC-T　／　2027</small><b>坐标之外</b>深圳站<br>01.22 — 01.23</span></span>
+      </span>
+    </button>
+
     <div class="hanging">
       <svg viewBox="0 0 200 44" aria-hidden="true"><path d="M8 43 L100 4 L192 43" fill="none" stroke="#49250f" stroke-width="1.4"/><circle cx="100" cy="4" r="3" fill="#683108" stroke="#e4ac56"/></svg>
       <div class="roll" id="scrollArt"><div class="cloth"><img src="portrait.svg" alt="雪景人像"></div><span class="artTip" aria-hidden="true"></span><button id="rollToggle" aria-label="卷起画轴" aria-controls="scrollArt" aria-expanded="true"><i></i></button></div>
@@ -160,5 +167,30 @@
     <div class="rotateHint"><span aria-hidden="true">↶　<i></i><i></i><i></i>　↷</span><small aria-live="polite">连点三下，让小熊抱信</small></div>
   </dialog>
   <script src="viewer.js?v=drafts1"></script>
+  <dialog id="concert" aria-label="演出资讯">
+    <header><span aria-hidden="true">● ● ●</span>　演出资讯　 /　深圳<button aria-label="关闭演出资讯">×</button></header>
+    <div class="tourBody">
+      <div class="bill"><img src="tour.png" alt="檀健次 2027 THE LINES TOUR 坐标之外海报"></div>
+      <section>
+        <div class="byline">JC-T　 /　THE LINES TOUR　2027</div>
+        <h1>檀健次「坐标之外」</h1>
+        <p>巡回演唱会　·　深圳站</p>
+        <div class="dates" aria-label="选择纪念票日期">
+          <button aria-pressed="true">01.22 <small>周五</small></button>
+          <button aria-pressed="false">01.23 <small>周六</small></button>
+        </div>
+        <dl><dt>场馆</dt><dd>深圳大运中心体育馆</dd>
+        <dt>预售</dt><dd>2026.12.26　13:18 北京时间</dd>
+        <dt>票务</dt><dd>大麦 App　<a href="https://sina.cn/news/detail/5378220829442420.html" target="_blank" rel="noopener noreferrer">查看公告 ↗</a></dd></dl>
+        <div id="tourClock"></div>
+        <div class="tourActions"><button id="calendar">下载预售日历</button><button id="souvenir">制作纪念票 ↗</button></div>
+      </section>
+    </div>
+    <section class="keepsake" hidden>
+      <canvas width="1320" height="660" aria-label="YXL 的深圳站纪念票，仅供纪念，不可入场"></canvas>
+      <div class="tourActions"><button id="goBack">返回资讯</button><a download="坐标之外-深圳纪念票.png" id="keep">保存纪念票 ↓</a></div>
+    </section>
+  </dialog>
+  <script src="concert.js"></script>
 </body>
 </html>
