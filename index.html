@@ -42,6 +42,17 @@
       function reveal(){
         if(!root.classList.replace('arriving','revealing'))return;
         clearTimeout(limit);
+        const intro=document.querySelector('.arrivalMail'),mail=document.getElementById('envelope');
+        if(!reduce&&intro&&mail){
+          const from=intro.getBoundingClientRect(),to=mail.getBoundingClientRect();
+          const copy=intro.cloneNode(true);intro.style.visibility='hidden';
+          Object.assign(copy.style,{position:'fixed',top:from.top+(from.height-intro.offsetHeight)/2+'px',left:from.left+(from.width-intro.offsetWidth)/2+'px',margin:0,zIndex:10000,pointerEvents:'none'});
+          document.body.append(copy);copy.querySelectorAll('*').forEach(n=>n.style.animation='none');
+          const x=to.x+to.width/2-from.x-from.width/2,y=to.y+to.height/2-from.y-from.height/2;
+          copy.animate([{transform:'rotate(-6deg)'},{transform:'translate('+x+'px,'+y+'px) rotateX(42deg) rotate(-5deg) scale('+mail.offsetWidth*parseFloat(document.getElementById('mail').style.getPropertyValue('--desk-scale'))*.9/intro.offsetWidth+')'}],{duration:720,easing:'cubic-bezier(.28,.66,.25,1)',fill:'forwards'});
+          copy.animate([{opacity:1},{opacity:0}],{delay:540,duration:205}).onfinish=()=>copy.remove();
+          mail.animate([{opacity:0},{opacity:1}],{delay:520,duration:200,fill:'backwards'})
+        }
         setTimeout(()=>{
           root.classList.remove('revealing');
           document.getElementById('arrival')?.remove()
@@ -61,6 +72,7 @@
   <link rel="stylesheet" href="styles.css?v=concert1">
   <link rel="stylesheet" href="life.css?v=photos4">
   <link rel="stylesheet" href="exhibition.css">
+  <link rel="stylesheet" href="details.css">
 </head>
 <body class="is-locked">
   <div id="arrival" role="status">
@@ -248,7 +260,7 @@
 </div>
     <div class="rotateHint"><span aria-hidden="true">↶　<i></i><i></i><i></i>　↷</span><small aria-live="polite">连点三下，让小熊抱信</small></div>
   </dialog>
-  <script src="viewer.js?v=seat2"></script>
+  <script src="viewer.js?v=room7"></script>
   <dialog id="concert" aria-label="演出资讯">
     <header><span aria-hidden="true">● ● ●</span>　演出资讯　 /　深圳<button aria-label="关闭演出资讯">×</button></header>
     <div class="tourBody">
@@ -274,6 +286,6 @@
     </section>
   </dialog>
   <script src="concert.js"></script>
-  <script src="life.js?v=album0222"></script>
+  <script src="life.js?v=room7"></script>
 </body>
 </html>

@@ -1,0 +1,59 @@
+.windowTint{position:absolute;inset:0 auto 57% 0;width:8%;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 85% 82%,#ffd89873,transparent 24%),radial-gradient(circle at 58% 33%,#ffc77640,transparent 6%);mix-blend-mode:screen;transition:opacity .8s}
+.lightsOff .windowTint,.airy .windowTint{opacity:.16}
+.windowTint i{position:absolute;top:-9px;width:3px;height:3px;background:white;border-radius:50%;animation:fall 6s infinite linear}
+.room[data-sky=day] .windowTint{background-color:#ffecbd63}
+.room[data-sky=dusk] .windowTint{background-color:#ff773647}
+.room:not([data-sky=night]) .ceiling{opacity:.65;background:linear-gradient(128deg,#ffce884d,transparent 51%)}
+.lightsOff .room:not([data-sky=night]) .ceiling{opacity:.23}
+.room .hanging{margin-left:var(--px,0px);margin-top:var(--py,0px)}
+.room .bulbs,.windowTint{translate:calc(-1 * var(--px,0px)) calc(-1 * var(--py,0px))}
+.room .bulbs,.windowTint,.room .hanging{transition:margin .22s,translate .22s,opacity .6s}
+.occasion{position:absolute;top:1.8%;left:50%;translate:-50%;font:14px serif;letter-spacing:2px;color:#fff1c0;text-shadow:0 1px 3px #451903;white-space:nowrap}
+.occasion:before,.occasion:after{content:'✦';margin:0 12px;color:#ffe889;text-shadow:0 0 12px #fff}
+.occasion.birthday:before,.occasion.birthday:after{content:'✿';color:#ffd0bc}
+.bloom{position:absolute;top:17%;left:83%;width:24px;height:24px;background:radial-gradient(circle,#97420c 10%,#ffd77d 24%,#ca6d33 54%,transparent 58%);filter:drop-shadow(0 2px 3px #512417);clip-path:polygon(50% 0,67% 23%,92% 12%,80% 43%,100% 60%,67% 70%,54% 100%,37% 69%,0 75%,16% 46%,2% 19%,38% 27%);animation:appear130 2s both}
+.extraBook{background:linear-gradient(90deg,#211a0d,#425141,#172920);border-block:3px double #ab7e40;box-shadow:2px 2px 5px #291205}
+.extraMail{background:linear-gradient(165deg,#fff7d6,#dab080);box-shadow:1px 3px 4px #3014039c;rotate:-8deg}
+.extraMail:before{content:'♡';font:12px Georgia}
+.afterword #snow{opacity:.65}
+.afterword .room{filter:brightness(.84) sepia(.15)}
+.lifted.afterword .room{filter:blur(9px) brightness(.47)}
+#letterSign{font-family:'Snell Roundhand','Apple Chancery','Segoe Script',cursive}
+.teddy.curious:not(.asleep){rotate:-6deg}
+.teddy.looking{rotate:8deg}
+.teddy[data-gift]:after{content:attr(data-gift);background:#f8dfb8;color:#683212;font:12px serif;width:auto;height:auto}
+.room .known:after,.glint .known:after,.known .artTip{opacity:0;animation:none}
+.room .known:hover:after,.room .known.asleep:after{opacity:1}
+.known.portrait:after,.known.studio:after{display:none}
+.shard,.atelier section button.shard,.well button.shard{position:absolute;z-index:9;bottom:6%;left:8%;min-width:38px;min-height:36px;padding:3px;background:#ffe4a7;color:#83430d;font:18px Georgia;rotate:-10deg;box-shadow:1px 2px 6px #43170077;border:1px dashed #ac6b27;border-radius:4px}
+.shard:before{display:none!important}
+.shard2{display:none}
+.backView[data-kind=teddy] .shard2{display:block;left:57%;bottom:39%}
+.well button.shard3{left:47%;bottom:1%;min-height:22px;min-width:28px;font-size:14px}
+.atelier section button.shard4,.shard5{position:relative;left:auto;bottom:auto;display:block;margin:8px auto}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1179/816;gap:2px}
+.atelier section .tiles button{background:url(memory-2.jpg) 0 0/300% 200%;margin:0;padding:0;border-radius:0;filter:saturate(.3)}
+.tiles button.selected{outline:3px solid #a84c1b;z-index:2}
+.atelier section button.completePhoto{background-image:url(memory-2.jpg);aspect-ratio:1179/816;animation:restoreColor 2s}
+@keyframes restoreColor{from{filter:grayscale(1)}}
+.minimize{display:none}
+.desktop .minimize{display:block;margin-left:auto}
+.atelier.desktop{background-image:linear-gradient(135deg,#191516d9,#1e1719aa),var(--wall,url(village.svg));animation:bootUp .52s}
+@keyframes bootUp{from{filter:brightness(.1);transform:scale(.82)}}
+.well button{position:relative}
+.well button:nth-child(-n+3){background:none;box-shadow:none;color:#ffe9c0;font-size:11px}
+.well button:nth-child(-n+3):before{content:'';width:48px;height:30px;margin:0 auto 5px;background:linear-gradient(145deg,transparent 49%,#a87138 50%,transparent 52%),linear-gradient(35deg,#e6b978 49%,#b5783d 50%,#f4cf94 52%);box-shadow:1px 3px 4px #1d0908aa}
+.well button:nth-child(2):before{width:24px;border-radius:6px 6px 10px 10px;background:radial-gradient(circle,#fff28a 8%,transparent 14%),linear-gradient(90deg,#bbd7ed55,#fff9,#739bad55);border:1px solid #ffe3ad;border-top:5px solid #ae7140}
+.well button:nth-child(3):before{background:linear-gradient(#fff199,#bd7228);clip-path:polygon(0 35%,10% 12%,31% 12%,43% 40%,100% 40%,100% 81%,90% 81%,90% 60%,78% 60%,78% 78%,69% 78%,69% 57%,43% 57%,31% 85%,10% 85%,0 65%)}
+@media(max-aspect-ratio:1/1){
+ .bloom{top:29%;left:88%;width:16px;height:16px}
+ .windowTint{width:11%}
+ .occasion{font-size:12px}
+}
+.windowTint{mask-image:radial-gradient(ellipse 100% 66% at 0 50%,black 43%,transparent)}
+.well button:nth-child(4):before{content:'↻';font:22px Georgia}
+.well button:nth-child(3):after{content:'';position:absolute;width:8px;height:8px;left:10px;top:18px;background:#562408;border-radius:50%}
+.well button:nth-child(2):after{content:'✧';position:absolute;left:50%;top:12px;translate:-50%;color:#fff6b2}
+#monitor.hasWindow:after{content:'▣';position:absolute;bottom:25%;right:8%;color:white;background:#835b36}
+.room .known:not(:hover) .penSpark{opacity:0;animation:none}
+@media(max-height:480px){.well button:nth-child(-n+3):before{height:23px;margin-bottom:0}.well button.shard3{left:0;bottom:0;min-width:18px}}

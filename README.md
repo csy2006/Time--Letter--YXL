@@ -1,69 +1,54 @@
 # 一封定时解锁的信
 
-> 定时开启的信件内容
+[走进书房](https://csy2006.github.io/Time--Letter--YXL/)
 
-纯静态手机端页面：打开即播放「信封打开 → 信纸向上展开 → 文字出现」动画。
-未到解锁时间时，信纸上叠加模糊遮罩并显示可查看时间与倒计时；到达时间后自动移除遮罩，展示完整文字。
+灯串亮起来后，点一下桌上的信封。信纸会从封口展开。如果还没到约定的时间，可以先在房间里逛逛。
 
-无需构建、无需后端、无任何依赖，可直接部署到 GitHub Pages。
+## 在书桌前
 
-## 文件结构
+- 轻触台灯、窗户、照片、书架和抽屉。拉开椅子可以切换到近距离视角。长按小熊、杯子、苹果或相框可以重新摆放，抽屉里可以恢复原位。
+- 拿起小熊后左右拖动可以看它的背面。拿起画笔可以自由创作，把作品放进相框或挂上墙。
+- 电脑里有画稿、演出资讯、拼图和一间私人画展。房间设置可以换壁纸、切换环境音和开启倾斜视差。方向感应取决于设备和浏览器授权。桌上的手机会打开外部活动，完整体验可能需要微博客户端。
 
-```
-letter-unlock/
-├── index.html                 页面结构
-├── styles.css                 样式与动画（配色在 :root 变量里）
-├── script.js                  唯一需要改的文件：CONFIG 配置 + 解锁逻辑
-├── .nojekyll                  让 GitHub Pages 跳过 Jekyll 处理
-└── .github/workflows/deploy.yml   GitHub Pages 自动部署工作流
-```
+## 保存与隐私
 
-## 修改信件内容和解锁时间
+这是一个静态网站。时间锁和文件夹密码只控制页面展示。仓库中的文字、图片和脚本是公开的，请勿放入需要保密的内容。
 
-只改 `script.js` 顶部的 `CONFIG`：
+画稿、未来信、愿望、收藏证书、探索记录和物品位置保存在当前浏览器的本地存储中。换设备或换浏览器不会同步。清除网站数据或退出隐私浏览可能丢失记录。建议下载重要作品。未完成的展厅画稿只在当前页面中暂存。
 
-- **文字**：改 `letter.title`、`letter.paragraphs`（数组，每项一段）、`letter.signature`。
-- **解锁时间**：默认 `unlock.year: null`，即每年自动取**当前年份的 12 月 24 日 23:00:00**，按访问者设备的**本地时间**判断。要锁定某一年，把 `year` 改成数字（如 `2026`）；月/日/时/分/秒同样可改（`month` 用 1~12，`hour` 用 0~23）。
-- **配色**：改 `styles.css` 顶部 `:root` 里的变量。
+## 本地预览与发布
 
-改完刷新页面即可看到效果。
+在仓库根目录运行以下命令，打开 [本地预览](http://localhost:8000/)。
 
-## 本地预览
-
-直接双击 `index.html` 即可；或在目录下起一个静态服务器：
-
-```bash
-python -m http.server 8000
-# 浏览器打开 http://localhost:8000/
+```sh
+python3 -m http.server 8000
 ```
 
-调试用 URL 参数（不影响正常访问）：
+站点包含已打包的 viewer.js，预览和部署无需安装 Node.js。推送到 main 后，[部署工作流](.github/workflows/deploy.yml) 会将仓库根目录发布到 GitHub Pages。
 
-- `?preview=unlocked` 强制显示解锁后的样子
-- `?preview=locked` 强制显示模糊遮罩
+| 修改内容 | 文件 |
+| --- | --- |
+| 信件标题、段落、署名和解锁时间 | [script.js](script.js) 顶部的 CONFIG |
+| 首屏加载、房间结构和资源引用 | [index.html](index.html) |
+| 书桌、拆信、阅读与触摸区域 | [styles.css](styles.css) |
+| 房间物品、电脑、日期、拼图和本地记录 | [life.js](life.js)、[life.css](life.css)、[details.css](details.css) |
+| 画展和演出资讯 | [exhibition.css](exhibition.css)、[concert.js](concert.js) |
+| 三维小熊、苹果和画板 | [model.js](model.js) 及打包后的 [viewer.js](viewer.js) |
 
-## 部署到 GitHub Pages
+解锁时间按访问者设备的本地时间计算。月份从 1 开始。unlock.year 为 null 时每年按当年的日期判断，跨年重新加载会再次锁定。一次性开启可填写固定年份。房间的年度纪念日期在 life.js 的 daylight 函数中设置。
 
-1. 在 GitHub 新建一个仓库（例如 `letter`），把本目录所有文件（含隐藏的 `.github` 和 `.nojekyll`）推到 `main` 分支：
+### 更新三维交互
 
-   ```bash
-   git init
-   git add -A
-   git commit -m "Add timed letter"
-   git branch -M main
-   git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-   git push -u origin main
-   ```
+修改 model.js 后需要重新打包。以下命令从随仓库提供的 bear.svg 中读取原有 PNG 贴图，不会重绘小熊。使用 Node.js 和 npm，在干净的仓库目录执行。
 
-2. 仓库 **Settings → Pages → Build and deployment**，Source 选 **GitHub Actions**。
-3. 推送后 `deploy.yml` 自动运行，约 1~2 分钟上线，地址为 `https://<用户名>.github.io/<仓库名>/`。
-4. 验证：打开 Pages 给出的链接，确认动画播放、倒计时正确；改 `CONFIG` 后再次 push 会自动重新部署。
+```sh
+npm install --no-save --no-package-lock three@0.187.0 esbuild
+node -e "const fs=require('fs');fs.writeFileSync('bear.png',Buffer.from(fs.readFileSync('bear.svg','utf8').split('base64,')[1].split(String.fromCharCode(34))[0],'base64'),{flag:'wx'})"
+npx esbuild model.js --bundle --minify --loader:.png=dataurl --outfile=viewer.js
+```
 
-**无需配置任何 Secrets**：该工作流使用 GitHub 内置的 `GITHUB_TOKEN`，不包含明文凭据。若 Pages 地址不是仓库根目录（例如自定义域名或子路径），无需改代码，资源均使用相对路径。
+仅提交源码与更新后的 viewer.js。部署目录是仓库根目录，请勿提交 node_modules、临时贴图或私人草稿。Three.js 的许可见 [THREE-LICENSE.txt](THREE-LICENSE.txt)。
 
-## 部署工作流说明
+### 发布前检查
 
-- 触发：`push` 到 `main`，或在 Actions 页面手动 `workflow_dispatch`；`pull_request` 不部署。
-- 阶段：Checkout → Setup Pages → Upload artifact（上传仓库根目录）→ Deploy to GitHub Pages。
-- 权限：默认 `contents: read`，仅部署 job 临时授予 `pages: write` 与 `id-token: write`。
-- `concurrency` 保证同分组只跑最新一次，避免多次推送互相覆盖。
+用手机竖屏、横屏和电脑分别检查加载转场、拆信与合信、灯光切换、物品拖放、画稿保存和刷新恢复。在独立测试环境模拟解锁前后和跨年日期。使用真实手机检查方向授权、软键盘和下载。

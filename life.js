@@ -19,6 +19,7 @@ const content=el('section',panel);
 button(title,'×',()=>panel.close()).ariaLabel='关闭';
 panel.onclick=e=>{if(e.target===panel)panel.close()};
 function page(name,theme=''){
+ if(minimized){minimized=false;monitor.classList.remove('hasWindow')}
  panel.ariaLabel=name;
  heading.textContent=name;panel.className='atelier '+theme;content.replaceChildren();
  if(!panel.open)panel.showModal();
@@ -237,13 +238,14 @@ function desktop(){
  page('YXL  /  第 '+visits+' 次来访','desktop');
  const apps=[
   ['演出资讯',()=>{panel.close();tour()}],['我的画稿',gallery],['雪景相册',()=>focusItem('.hanging')],
-  ['回收站',()=>{page('回收站');['好像又写太多了。','想了想，还是希望你每天都开心。'].forEach((t,i)=>act('草稿 0'+(i+1),()=>{page('未发送');line(t);act('回到桌面',desktop)}))}],
+  ['回收站',()=>{page('回收站');fragment(content,4);['好像又写太多了。','想了想，还是希望你每天都开心。'].forEach((t,i)=>act('草稿 0'+(i+1),()=>{page('未发送');line(t);act('回到桌面',desktop)}))}],
   ['上锁文件夹',()=>{
    page('上锁的文件夹');line('钥匙放在抽屉里。');const input=el('input',content);input.inputMode='numeric';input.maxLength=4;input.placeholder='四位数字';
    const status=line('');act('打开',()=>{if(input.value!=='0222'){status.textContent='再看看黄铜钥匙背面的刻字。';return}
     opening()})
   }],['房间记忆',()=>{page('房间记忆');line('来访 '+visits+' 次　画稿 '+works.length+' 张　星愿 '+read('stars',[]).length+' 颗');line('长按小熊、相框、苹果或杯子可以挪动。小熊也可以坐到椅子上。');act('恢复桌面摆放',resetLayout);act('回到桌面',desktop)}]
  ];
+ apps.push(['拼图',puzzle],['房间设置',preferences]);
  apps.forEach(([t,fn])=>act(t,fn))
 }
 monitor.onclick=desktop;
@@ -294,7 +296,7 @@ function archive(){
  const c=document.createElement('canvas');c.width=600;c.height=700;
  c.getContext('2d').drawImage(paper,0,0,600,700);
  const src=c.toDataURL('image/jpeg',.93);
- if(src!==works[0]){works.unshift(src);store('works',works)}
+ if(src!==works[0]){if(viewer.dataset.kind==='studio')giveDrawing(src);works.unshift(src);store('works',works)}
 }
 paper.addEventListener('pointerdown',()=>dirty=true);
 $('#wipe').addEventListener('click',()=>dirty=false);
@@ -373,6 +375,22 @@ function movable(name,cut,patch){
    if(!suppress)return;
    for(const part of [node,cut])part.classList.remove('carrying');
 
+   const pos=positions[name];
+   if(pos&&old&&Math.abs(pos.x-old.x)<.01&&Math.abs(pos.y-old.y)<.01)positions[name]=old;
+   if(pos&&!pos.seat){
+    const center=compact.matches ? .69:.75;
+    const overMail=Math.abs(pos.x-.5)<(compact.matches ? .207:.112)&&Math.abs(pos.y-center)<.066;
+    const collision=items.some(other=>{
+     if(other===item)return false;
+     const a=node.getBoundingClientRect(),b=other.node.getBoundingClientRect();
+     return Math.min(a.right,b.right)-Math.max(a.left,b.left)>Math.min(a.width,b.width)*.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>Math.min(a.height,b.height)*.5
+    });
+    const inWay=['#monitor','.handset','#lamp','.studio'].some(selector=>{
+     const r=$(selector).getBoundingClientRect(),a=node.getBoundingClientRect();
+     return a.left<r.left+r.width*.5&&a.right>r.left+r.width*.5&&a.top<r.top+r.height*.5&&a.bottom>r.top+r.height*.5
+    });
+    if(overMail||collision||inWay){positions[name]=old;message('这里有东西啦，换个位置吧')}
+   }
    place(item);store('layout',positions);
    motion(cut,[{translate:(cut.style.translate||'0px 0px').replace(/(-?[.0-9]+)px$/,(_,y)=>(Number(y)-5)+'px')},{translate:cut.style.translate||'none'}],280)
   };
@@ -558,7 +576,7 @@ function paint130(){
   const record={artist,date:new Date().toLocaleDateString('zh-CN'),image:sheet.toDataURL('image/jpeg',.93)};
   lastPrint=record;stub.hidden=false;store('print130',record);
   placements.frame=record.image;store('art',placements);works.unshift(record.image);store('works',works);
-  stopArt=()=>{};unfinished=null;showArt();receipt(record)
+  stopArt=()=>{};unfinished=null;showArt();giveDrawing(record.image);receipt(record)
  })
 }
 function receipt(record){
@@ -580,5 +598,173 @@ function receipt(record){
   button(steps,'回去看画',()=>hall.close())
  };
  img.src=record.image
+}
+// Room clock, local milestones and optional motion.
+const previous=read('lastSeen',0);
+try{localStorage.setItem('atelier:lastSeen',Date.now())}catch{}
+const view=el('div',room,'windowTint');
+const garland=el('div',room,'occasion');
+const greeting=el('span',garland);
+const bloom=button(room,'',()=>message('今天又开了一朵花。'),'bloom');
+bloom.ariaLabel='新开的花';
+function daylight(){
+ const d=new Date(),h=d.getHours(),date=(d.getMonth()+1)+'-'+d.getDate();
+ room.dataset.sky=h<6||h>=19?'night':h>=16?'dusk':'day';
+ greeting.textContent=date==='2-22'?'生日快乐，YXL':date==='8-17'?'八月十七日 · 初见':'';
+ garland.hidden=!greeting.textContent;garland.classList.toggle('birthday',date==='2-22');
+ bloom.hidden=visits<2&&garland.hidden
+}
+daylight();setInterval(daylight,60000);
+function give(value){document.dispatchEvent(new CustomEvent('gift130',{detail:value}))}
+function giveDrawing(src){
+ const img=new Image();img.onload=()=>give(img);img.src=src
+}
+const hour=new Date().getHours();
+if(previous&&Date.now()-previous>7*86400000)give('好久不见');
+else if(hour<5||hour>=23){
+ if(!positions.teddy){positions.teddy={x:.36,y:.91,seat:true};place(items[0])}
+ bear.classList.add('asleep')
+}
+let idleBear;
+function watch(){
+ clearTimeout(idleBear);bear.classList.remove('curious');
+ if(!still.matches)idleBear=setTimeout(()=>{if(!$('dialog[open]')&&!$('.lifted'))bear.classList.add('curious')},18000)
+}
+watch();addEventListener('pointerdown',watch,true);
+if(visits>=5)zone('extraBook','第五次来访的小书',[86,50,2.4,10],[82,49,4,7],()=>{
+ page('第五次见面');line('如果今天是一种颜色，会是哪一种？');act('把今天画下来',brushes)
+});
+if(visits>=10)zone('extraMail','小熊的第十封来访纪念信',[29,67,4,4],[23,62,8,3],()=>{
+ page('第十次来访');line('第一次摆好这张书桌的时候，我还在想，你会不会再来。现在看来，该给你留一把钥匙了。')
+});
+const seen=new Set(read('seen',[]));
+for(const n of room.querySelectorAll('.spot,.touchZone,.portrait,.teddy,.studio,.fountain,#lamp,#monitor')){
+ const key=n.id||n.ariaLabel||n.classList[1]||n.classList[0];
+ if(seen.has(key))n.classList.add('known');
+ n.addEventListener('click',()=>{n.classList.add('known');seen.add(key);store('seen',[...seen])},{once:true})
+}
+let originTilt;
+function orient(e){
+ if(still.matches||e.beta==null||e.gamma==null||$('dialog[open]'))return;
+ originTilt||=[e.gamma,e.beta];
+ const clamp=v=>Math.max(-4,Math.min(4,v*.2));
+ room.style.setProperty('--px',clamp(e.gamma-originTilt[0])+'px');
+ room.style.setProperty('--py',clamp(e.beta-originTilt[1])+'px')
+}
+async function tiltOn(){
+ if(!window.DeviceOrientationEvent||still.matches){line('此设备未提供倾斜感应，或已开启减少动态效果。');return}
+ try{
+  if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return;
+  originTilt=null;addEventListener('deviceorientation',orient);panel.close();message('轻轻倾斜手机试试')
+ }catch{line('浏览器未允许使用方向感应。')}
+}
+let sounds=read('sound',true),audioRoom,lastInk=0;
+function noise(hz,length,amount){
+ if(!sounds||!window.AudioContext)return;
+ audioRoom||=new AudioContext();const a=audioRoom;
+ if(a.state==='suspended')a.resume().catch(()=>{});
+ const buf=a.createBuffer(1,Math.ceil(length*a.sampleRate),a.sampleRate),data=buf.getChannelData(0);
+ for(let j=0;j<data.length;j++)data[j]=(Math.random()*2-1)*Math.sin(Math.PI*j/data.length)**2;
+ const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();
+ src.buffer=buf;filter.type='bandpass';filter.frequency.value=hz;gain.gain.value=amount;
+ src.connect(filter).connect(gain).connect(a.destination);src.start()
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('.books,.shelf,.spine,.postcard'))noise(2300,.39,.09);
+ if(e.target.closest('.pull,.drawerFront'))noise(270,.64,.26);
+ if(e.target.closest('.breeze')&&!room.classList.contains('airy'))noise(540,4,.09)
+},true);
+document.addEventListener('pointermove',e=>{
+ if(e.buttons&&e.target.closest('#pad canvas,.easel canvas')&&performance.now()-lastInk>90){lastInk=performance.now();noise(4200,.12,.025)}
+});
+// Six fragments, collected in the scene and assembled by swapping tiles.
+const found=new Set(read('pieces',[]));
+const pieceNames=['书页','相框背面','小熊身后','抽屉底部','回收站','信封里'];
+function fragment(parent,i){
+ if(found.has(i))return;
+ const b=button(parent,'✧',e=>{
+  e.stopPropagation();found.add(i);store('pieces',[...found]);
+  b.textContent=found.size+' / 6';b.disabled=true;
+  if(found.size===6)b.textContent='集齐 · 去电脑拼图';
+  setTimeout(()=>b.remove(),1600)
+ },'shard shard'+i);
+ b.ariaLabel='拾取拼图碎片';
+ b.addEventListener('pointerdown',e=>e.stopPropagation())
+}
+fragment($('#journal'),0);fragment($('.inscription'),1);fragment(viewer,2);fragment(well,3);
+function puzzle(){
+ page('未完成的拼图');
+ if(found.size<6){line('已找到 '+found.size+' / 6');line(pieceNames.map((n,i)=>found.has(i)?'◆':n).join('　'));return}
+ if(read('solved',false)){finishedPuzzle();return}
+ const tiles=el('div',content,'tiles'),order=[3,0,4,2,5,1];let active=-1;
+ line('依次轻触两块，交换位置。');
+ function fill(){
+  tiles.replaceChildren();
+  order.forEach((n,i)=>{
+   const tile=button(tiles,'',()=>{
+    if(active===-1){active=i;tile.classList.add('selected');return}
+    [order[i],order[active]]=[order[active],order[i]];active=-1;fill();
+    if(order.every((v,k)=>v===k)){store('solved',true);finishedPuzzle()}
+   });
+   tile.ariaLabel='第 '+(i+1)+' 块';tile.style.backgroundPosition=(n%3)*50+'% '+Math.floor(n/3)*100+'%'
+  })
+ }
+ fill()
+}
+function finishedPuzzle(){
+ page('太阳雨');
+ const photo=button(content,'',()=>photo.classList.toggle('reverse'),'postcard completePhoto');
+ el('span',photo,'','那天阳光和雨一起落下。\n我想记住的，是身边的你。');
+ line('轻触照片，翻到背面。')
+}
+let ended=read('finishedLetter',false);
+const signNode=$('#letterSign'),scrollNode=$('#letterContent');
+function checkEnd(){
+ if(!body.matches('.is-open.is-unlocked')||$('#letter').classList.contains('moving'))return;
+ const r=signNode.getBoundingClientRect(),paperBounds=scrollNode.getBoundingClientRect();
+ if(r.height<1||r.bottom>paperBounds.bottom+2||r.top<paperBounds.top)return;
+ if(!found.has(5)&&!scrollNode.querySelector('.shard'))fragment(scrollNode,5);
+ if(ended)return;
+ ended=true;store('finishedLetter',true);body.classList.add('afterword');
+ for(let n=0;n<34;n++){
+  const flake=el('i',view);flake.style.left=Math.random()*100+'%';flake.style.animationDelay=-Math.random()*6+'s'
+ }
+}
+scrollNode.addEventListener('scroll',checkEnd);
+let lifted=false;
+new MutationObserver(()=>{
+ const up=body.classList.contains('lifted');
+ if(up!==lifted){
+  lifted=up;bear.classList.toggle('looking',up);
+  if(!up&&body.classList.contains('afterword')){
+   give('flower');
+   setTimeout(()=>{body.classList.remove('afterword');view.replaceChildren()},5200)
+  }
+ }
+ requestAnimationFrame(checkEnd)
+}).observe(body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(checkEnd).observe($('#letter'),{attributes:true,attributeFilter:['class']});
+// A minimized computer retains its current page until the user closes it.
+let minimized=false;
+const minimize=button(title,'−',()=>{
+ minimized=true;panel.close();monitor.classList.add('hasWindow')
+},'minimize');
+minimize.ariaLabel='最小化';title.insertBefore(minimize,title.querySelector('button'));
+function wallpaper(src){
+ if(src)panel.style.setProperty('--wall','url('+src+')');else panel.style.removeProperty('--wall')
+}
+wallpaper(read('wallpaper',''));
+monitor.onclick=()=>{
+ if(minimized){minimized=false;monitor.classList.remove('hasWindow');panel.showModal();return}
+ desktop()
+};
+function preferences(){
+ page('房间设置');
+ act('开启倾斜视差',tiltOn);act('关闭视差',()=>{removeEventListener('deviceorientation',orient);room.style.setProperty('--px','0px');room.style.setProperty('--py','0px')});
+ const sound=act('',()=>{sounds=!sounds;store('sound',sounds);sound.textContent=sounds?'关闭环境音':'打开环境音'});
+ sound.textContent=sounds?'关闭环境音':'打开环境音';
+ line('电脑壁纸');
+ for(const [label,src] of [['雪夜','village.svg'],['太阳雨','memory-2.jpg'],['雪中背影','snow1.jpg']])act(label,()=>{store('wallpaper',src);wallpaper(src);desktop()});
+ act('返回桌面',desktop)
 }
 })();

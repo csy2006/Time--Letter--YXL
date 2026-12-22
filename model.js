@@ -7,7 +7,7 @@ const skin=new Image();skin.src=skinURL;
 let hold=0,nod=0,motionFrame;
 function bear(){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
- const size=Math.min(1200,Math.round(toy.clientWidth*devicePixelRatio));
+ const size=Math.min(1200,Math.round((toy.clientWidth||600)*devicePixelRatio));
  renderer.setSize(size,size,false);
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-278,278,278,-278,1,2000);
  camera.position.z=1000;
@@ -143,6 +143,35 @@ function bear(){
  stamp.fillStyle='#ffe0ae';stamp.font='italic 56px Georgia';stamp.textAlign='center';stamp.fillText('YXL',96,115);
  const waxMap=new T.CanvasTexture(wax);waxMap.colorSpace=T.SRGBColorSpace;
  const seal=new T.Mesh(new T.CircleGeometry(18,48),new T.MeshBasicMaterial({map:waxMap}));seal.position.z=6;mail.add(seal);
+ const keepsake=document.createElement('canvas');keepsake.width=534;keepsake.height=324;
+ const map=new T.CanvasTexture(keepsake);map.colorSpace=T.SRGBColorSpace;
+ const print=new T.Mesh(new T.PlaneGeometry(178,108),new T.MeshBasicMaterial({map,transparent:true}));
+ print.position.z=7;mail.add(print);
+ const original=mail.children.slice(0,3);
+ function gift(value){
+  original.forEach(m=>m.visible=!value);print.visible=!!value;
+  if(!value)return;
+  const c=keepsake.getContext('2d');c.clearRect(0,0,534,324);
+  if(value==='flower'){
+   c.save();c.translate(267,162);c.rotate(-.29);c.fillStyle='#59753d';c.fillRect(-6,-54,12,204);
+   for(const side of [-1,1]){c.beginPath();c.ellipse(side*86,54,100,26,side*-.35,0,Math.PI*2);c.fill()}
+   c.translate(0,-59);for(let n=0;n<10;n++){c.rotate(Math.PI/5);c.fillStyle=n%2?'#fff4cb':'#ffcc96';c.beginPath();c.ellipse(0,50,25,52,0,0,Math.PI*2);c.fill()}
+   c.fillStyle='#da8423';c.beginPath();c.arc(0,0,36,0,Math.PI*2);c.fill();c.restore()
+  }else{
+   c.fillStyle='#fff1d4';c.fillRect(0,0,534,324);
+   if(typeof value==='string'){c.fillStyle='#823420';c.font='76px serif';c.textAlign='center';c.fillText(value,267,190,500)}
+   else{const k=Math.min(500/value.width,300/value.height);c.drawImage(value,(534-value.width*k)/2,(324-value.height*k)/2,value.width*k,value.height*k)}
+  }
+  map.needsUpdate=true
+ }
+ let present;
+ document.addEventListener('present130',e=>{
+  if(source)return;
+  present=e.detail;gift(present);hold=1;spin=tilt=nod=0;draw();
+  const seat=document.querySelector('.teddy');seat.classList.add('hug');seat.querySelector('img').src=renderer.domElement.toDataURL()
+ });
+ dialog.addEventListener('close',()=>{if(!document.querySelector('.teddy').classList.contains('hug')){present=null;gift(null)}});
+ gift(null);
  const fill=new T.HemisphereLight(0xfff6e4,0xc39072,1.5),key=new T.DirectionalLight(0xffe9cc,1.6);
  key.position.set(-2,4,6);scene.add(fill,key);
  let prior=-1;
@@ -195,6 +224,7 @@ toy.onpointerdown=e=>{e.preventDefault();toy.setPointerCapture(e.pointerId);drag
 toy.onpointermove=e=>{
  if(!drag||!draw)return;
  spin=drag[2]+(e.clientX-drag[0])*5/toy.clientWidth;
+ dialog.classList.toggle('backView',Math.cos(spin)<-.35);
  tilt=Math.max(-.58,Math.min(.58,drag[3]+(e.clientY-drag[1])*.006));draw();
 };
 toy.onlostpointercapture=()=>drag=null;
@@ -551,7 +581,7 @@ function stopActivity(){
 
  clearTimeout(resetHint);clearInterval(fading);clearInterval(flightTimer);cancelAnimationFrame(raf);
  cancelAnimationFrame(motionFrame);hold=nod=0;taps=0;line=null;press=null;
- dialog.classList.remove('turned','hugging');
+ dialog.classList.remove('turned','hugging','backView');
 }
 
 const album=$('.album'), photos=[...album.querySelectorAll('img')];
@@ -591,3 +621,27 @@ function displayDraft(){
  $('.study svg').style.display=sample.hidden?'':'none';
  if(!sample.hidden)sample.getContext('2d').drawImage(paper,0,0,480,560);
 }
+
+document.addEventListener('gift130',async e=>{
+ try{
+  await skin.decode();
+  if(source)return;
+  draw ||= bear();
+  document.dispatchEvent(new CustomEvent('present130',{detail:e.detail}))
+ }catch{document.querySelector('.teddy').dataset.gift=typeof e.detail==='string'&&e.detail!=='flower'?e.detail:'❀'}
+});
+let pokes=0,pokeTime=0;
+toy.addEventListener('pointerup',e=>{
+ if(!draw||slow.matches||!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>9)return;
+ pokes=Date.now()-pokeTime<800?pokes+1:1;pokeTime=Date.now();
+ if(pokes!==6)return;
+ pokes=0;cancelAnimationFrame(motionFrame);hold=0;nod=0;
+ const start=performance.now();
+ function peek(now){
+  if(!dialog.open||source!==document.querySelector('.teddy'))return;
+  const u=Math.min(1,(now-start)/2200);
+  spin=Math.PI*(1-Math.cos(Math.PI*Math.min(1,Math.min(u,1-u)*2.7)))/2;
+  tilt=-.12*Math.sin(Math.PI*u);draw();if(u<1)motionFrame=requestAnimationFrame(peek)
+ }
+ motionFrame=requestAnimationFrame(peek)
+});
