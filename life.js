@@ -175,16 +175,55 @@ zone('lantern','开关架子上的小灯',[94,21,6,11],[89,15,11,10],()=>room.cl
 el('div',room,'shelfShade');
 el('div',room,'secretLight','还好，在这么大的世界里遇见你。');
 const cards=[
- ['雪夜','今天的雪，很适合慢慢走。'],['晚霞','好看的天空，总想留一份给你。'],['小城','希望你去的每一个地方，都有喜欢的颜色。']
+ ['雪糕','某人说：不开心的时候吃雪糕，就能把眼泪冻住','memory-1.jpg',1555],
+ ['太阳雨','#今天是太阳雨\nSunshine through the rain','memory-2.jpg',816],
+ ['陈盐粥 & 蒸鱼','陈盐粥 & 蒸鱼','memory-3.jpg',563]
 ];
 function postcard(i){
- page('照片背面有字');const pic=button(content,'',()=>pic.classList.toggle('reverse'),'postcard');
- pic.ariaLabel='翻转照片';el('span',pic,'',cards[i][1]);
- pic.style.backgroundImage=getComputedStyle(room).backgroundImage;
- const [x,y,w,h]=(compact.matches?[[14,32.5,8,7],[77,35,10,4.6],[78,40.6,11,4.4]]:[[14,14,5,9],[62,23,7,9],[9,24,6,9]])[i];
- pic.style.backgroundSize=10000/w+'% '+10000/h+'%';pic.style.backgroundPosition=x*100/(100-w)+'% '+y*100/(100-h)+'%';pic.style.aspectRatio=(innerWidth*w)/(innerHeight*h)
+ const [name,caption,src,height]=cards[i];
+ page('照片背面有字');
+ const pic=button(content,'',()=>pic.classList.toggle('reverse'),'postcard');
+ pic.ariaLabel='翻转照片 · '+name;
+ el('span',pic,'',caption);
+ pic.style.backgroundImage='url('+src+')';
+ pic.style.aspectRatio='1179/'+height;
 }
-;[[[14,14,5,9],[14,32,8,8]],[[62,23,7,13],[77,35,10,5]],[[9,24,6,9],[78,40,11,5]]].forEach(([w,t],i)=>zone('snap',cards[i][0],w,t,()=>postcard(i)));
+const places=[
+ [[14,14.5,4.6,8.1],[15.1,32.8,7.3,6.5]],
+ [[83.2,36.1,6.7,8.6],[77.8,35.3,8.8,4]],
+ [[78.8,45.3,6.6,4.9],[78.9,40.5,9.8,4.2]]
+];
+places.forEach(([w,t],i)=>{
+ const pin=zone('snap',cards[i][0],w,t,()=>postcard(i));
+ pin.style.backgroundImage='url('+cards[i][2]+')';
+ pin.style.rotate=['0deg','9deg','2deg'][i]
+});
+const phone=button(room,'',pickUp,'handset');
+phone.ariaLabel='拿起檀健次的手机';
+const device=el('dialog',body,'phoneView');
+device.ariaLabel='檀健次的手机';
+const screen=el('div',device,'screen');
+const clock=el('time',screen);
+el('small',screen,'','JC-T   /   THE LINES');
+const link=el('a',screen,'notification');
+link.href='https://m.weibo.cn/c/wbox?id=qdnngm3u8g&wbox_sharehash=1ca55e1ac821cee4814870387f6f1b18';
+link.target='_blank';link.rel='noopener noreferrer';
+el('small',link,'','微博　·　坐标之外');
+el('strong',link,'','檀健次的手机　↗');
+el('span',link,'','轻触进入活动，需微博 App 体验');
+button(screen,'放回桌面',()=>device.close());
+let tickPhone;
+function updateClock(){clock.textContent=new Date().toTimeString().slice(0,5)}
+function pickUp(){
+ if(body.classList.contains('lifted'))return;
+ updateClock();tickPhone=setInterval(updateClock,15000);
+ const a=phone.getBoundingClientRect();
+ device.showModal();phone.style.visibility='hidden';
+ const b=device.getBoundingClientRect();
+ motion(device,[{transform:'translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px) perspective(700px) rotateX(45deg) rotate(-8deg) scale('+a.width/b.width+')'},{transform:'none'}],630)
+}
+device.onclose=()=>{clearInterval(tickPhone);phone.style.visibility=''};
+device.onclick=e=>{if(e.target===device)device.close()};
 const stories=[['色彩','把今天最喜欢的颜色，留在纸上吧。'],['冬日手记','有张卡片夹在旧书里。'],['夜空','流星落下时，愿望会被好好收藏。'],['雪国','去窗边，写下自己的名字。'],['未寄出的信','想象一年后的今天，你会在哪里？'],['展览','每一张画，都值得有自己的画框。']];
 function shelf(){
  page('书架','library');
