@@ -81,7 +81,7 @@ tray.ariaLabel='书桌抽屉';
 const well=el('div',tray,'well');
 const contents=[
  ['牛皮纸信封',future],['星星玻璃瓶',wishes],
- ['黄铜钥匙',()=>{page('钥匙背面的刻字');line('电脑里的小秘密，钥匙是贵人卡上的四位编号。')}],
+ ['黄铜钥匙',()=>{page('钥匙背面的刻字');line('二月二十二日，月份和日期各写两位。')}],
  ['恢复摆放',()=>{resetLayout();settle(false)}]
 ];
 contents.forEach(([name,fn])=>button(well,name,fn));
@@ -240,7 +240,7 @@ function desktop(){
   ['回收站',()=>{page('回收站');['好像又写太多了。','想了想，还是希望你每天都开心。'].forEach((t,i)=>act('草稿 0'+(i+1),()=>{page('未发送');line(t);act('回到桌面',desktop)}))}],
   ['上锁文件夹',()=>{
    page('上锁的文件夹');line('钥匙放在抽屉里。');const input=el('input',content);input.inputMode='numeric';input.maxLength=4;input.placeholder='四位数字';
-   const status=line('');act('打开',()=>{if(input.value!=='0130'){status.textContent='再看看那张卡片。';return}
+   const status=line('');act('打开',()=>{if(input.value!=='0222'){status.textContent='再看看黄铜钥匙背面的刻字。';return}
     opening()})
   }],['房间记忆',()=>{page('房间记忆');line('来访 '+visits+' 次　画稿 '+works.length+' 张　星愿 '+read('stars',[]).length+' 颗');line('长按小熊、相框、苹果或杯子可以挪动。小熊也可以坐到椅子上。');act('恢复桌面摆放',resetLayout);act('回到桌面',desktop)}]
  ];
