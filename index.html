@@ -6,11 +6,56 @@
   <meta name="theme-color" content="#f0e4cb">
   <meta name="description" content="达斯你">
   <title>达斯你</title>
+  <style>
+    #arrival{display:none}
+    html.arriving #arrival,html.revealing #arrival{display:grid;position:fixed;inset:0;z-index:9999;place-content:center;text-align:center;color:#ffe2af;background:radial-gradient(ellipse at center,#63381e,#29160f 57%,#150e0b);transition:opacity .62s ease}
+    html.revealing #arrival{opacity:0;pointer-events:none}
+    .arriving #scrollArt{animation-play-state:paused}
+    #arrival svg{width:72px;margin:0 auto 20px;filter:drop-shadow(0 0 16px #ffb05b88);animation:warmUp 1.6s ease-in-out infinite alternate}
+    #arrival span{font:14px "Songti SC",serif;letter-spacing:.22em}
+    #arrival i{width:134px;height:1px;margin:18px auto;background:#ffd08d33;overflow:hidden}
+    #arrival i:after{content:"";display:block;height:100%;background:linear-gradient(90deg,transparent,#ffdd99,transparent);animation:glimmer 1.6s ease-in-out infinite}
+    @keyframes glimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+    @keyframes warmUp{from{opacity:.62}to{opacity:1}}
+    @media(prefers-reduced-motion:reduce){#arrival svg,#arrival i:after{animation:none}html.revealing #arrival{transition:none}}
+  </style>
+  <script>
+    (()=>{
+      const root=document.documentElement;
+      root.classList.add('arriving');
+      const start=performance.now();
+      const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      function reveal(){
+        if(!root.classList.replace('arriving','revealing'))return;
+        clearTimeout(limit);
+        setTimeout(()=>{
+          root.classList.remove('revealing');
+          document.getElementById('arrival')?.remove()
+        },reduce?0:650)
+      }
+      const limit=setTimeout(reveal,8000);
+      const images=[matchMedia('(max-aspect-ratio:1/1)').matches?'tall.svg':'wide.svg','bear.svg','portrait.svg','sheep.svg','tour.png','memory-1.jpg','memory-2.jpg','memory-3.jpg','snow3.jpg'];
+      const ready=images.map(src=>{
+        const img=new Image();img.src=src;return img.decode()
+      });
+      ready.push(new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true})));
+      Promise.allSettled(ready).then(()=>setTimeout(reveal,reduce?0:Math.max(0,850-performance.now()+start)))
+    })()
+  </script>
   <link rel="stylesheet" href="styles.css?v=concert1">
   <link rel="stylesheet" href="life.css?v=photos4">
   <link rel="stylesheet" href="exhibition.css">
 </head>
 <body class="is-locked">
+  <div id="arrival" role="status">
+    <svg viewBox="0 0 80 56" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <rect x="4" y="5" width="72" height="46" rx="4"/>
+      <path d="M5 7L40 33 75 7M5 49L30 26M75 49L50 26"/>
+      <circle cx="40" cy="31" r="8" fill="#973c28"/>
+      <path d="M40 26L41 30 45 31 41 32 40 36 39 32 35 31 39 30Z" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>正在点亮书桌</span><i></i>
+  </div>
   <div class="room">
     <div class="bulbs" aria-hidden="true"></div>
     <button class="spot window" aria-label="靠近窗户"></button>
