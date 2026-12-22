@@ -81,7 +81,7 @@ tray.ariaLabel='书桌抽屉';
 const well=el('div',tray,'well');
 const contents=[
  ['牛皮纸信封',future],['星星玻璃瓶',wishes],
- ['黄铜钥匙',()=>{page('钥匙背面的刻字');line('二月二十二日，月份和日期各写两位。')}],
+ ['黄铜钥匙',()=>{page('钥匙背面的刻字');line('翻开书，看看夹在书页里的贵人卡。钥匙就是卡上的四位编号。')}],
  ['恢复摆放',()=>{resetLayout();settle(false)}]
 ];
 contents.forEach(([name,fn])=>button(well,name,fn));
@@ -427,17 +427,34 @@ function clearHall(name){
  stopArt();stopArt=()=>{};body.classList.remove('opening130');
  hall.className='museum '+name;stageWall.replaceChildren();steps.replaceChildren();stageWall.scrollTop=0;
 }
+const extraPhotos=[
+ ['jct-paw.jpg','击个掌','檀健次举起小狗的爪子'],
+ ['jct-hug.jpg','靠近一点','檀健次抱着小狗贴脸'],
+ ['jct-sketch.jpg','COMING SOON','画笔、星星和雪糕等六件物品的铅笔画']
+];
 function roomArt(i){
+ if(i>=3){
+  clearHall('prints130');
+  const [src,title,alt]=extraPhotos[i-3];
+  const img=el('img',el('div',stageWall,'mount130'));
+  img.src=src;img.alt=alt;
+  const label=el('div',stageWall,'label130');
+  el('small',label,'','0'+(i+1)+'    /    07');
+  el('h2',label,'',title);
+  button(steps,'←  上一幅',()=>roomArt(i-1));
+  button(steps,i===5?'最后一幅  →':'下一幅  →',()=>i===5?paint130():roomArt(i+1));
+  return
+ }
  clearHall(['ice130','rain130','night130'][i]);
  const mount=el('div',stageWall,'mount130');
  const art=el('img',mount);art.src=cards[i][2];art.alt=cards[i][0];art.draggable=false;
  const label=el('div',stageWall,'label130');
- el('small',label,'','0'+(i+1)+'    /    04');
+ el('small',label,'','0'+(i+1)+'    /    07');
  el('h2',label,'',['把眼泪冻住','太阳雨','陈盐粥 & 蒸鱼'][i]);
  el('p',label,'',cards[i][1]);
  const trigger=button(label,['轻触雪糕，让这里下雪','划开雨幕，让阳光照进来','轻触照片，点亮聚光灯'][i],()=>effect(.5,.5));
  if(i)button(steps,'←  上一幅',()=>roomArt(i-1));
- button(steps,i===2?'最后一幅  →':'下一幅  →',()=>i===2?paint130():roomArt(i+1));
+ button(steps,'下一幅  →',()=>roomArt(i+1));
  const fx=el('canvas',mount);fx.ariaHidden='true';
  const ctx=fx.getContext('2d');let raf,until=0,lit=false,last=0;
  const points=[],drops=Array.from({length:95},()=>({x:Math.random(),y:Math.random(),v:.38+Math.random()*.45}));
@@ -493,7 +510,7 @@ function roomArt(i){
 function paint130(){
  clearHall('paint130');
  const desk=el('div',stageWall,'easel');
- el('small',desk,'','04    /    04');
+ el('small',desk,'','07    /    07');
  el('h2',desk,'','最后一笔，留给你');
  el('p',desk,'','这幅画还没有完成。想了很久，还是觉得，应该把最后一笔留给你。');
  const sheet=el('canvas',desk);sheet.width=800;sheet.height=900;sheet.ariaLabel='在这里画画';
@@ -533,7 +550,7 @@ function paint130(){
   c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
  };
  sheet.onlostpointercapture=()=>current=null;
- button(steps,'←  上一幅',()=>roomArt(2));
+ button(steps,'←  上一幅',()=>roomArt(5));
  button(steps,'完成并装裱',()=>{
   const artist=sign.value.trim();
   if(!strokes.length||!artist){warning.textContent='请画下几笔，再签上你的名字。';return}
