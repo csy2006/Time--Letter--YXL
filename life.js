@@ -241,7 +241,7 @@ function desktop(){
   ['上锁文件夹',()=>{
    page('上锁的文件夹');line('钥匙放在抽屉里。');const input=el('input',content);input.inputMode='numeric';input.maxLength=4;input.placeholder='四位数字';
    const status=line('');act('打开',()=>{if(input.value!=='0130'){status.textContent='再看看那张卡片。';return}
-    page('第 130 天');line('你看，连这间小小的房间，也记得这一天。');act('回到桌面',desktop)})
+    opening()})
   }],['房间记忆',()=>{page('房间记忆');line('来访 '+visits+' 次　画稿 '+works.length+' 张　星愿 '+read('stars',[]).length+' 颗');line('长按小熊、相框、苹果或杯子可以挪动。小熊也可以坐到椅子上。');act('恢复桌面摆放',resetLayout);act('回到桌面',desktop)}]
  ];
  apps.forEach(([t,fn])=>act(t,fn))
@@ -389,4 +389,179 @@ room.addEventListener('transitionend',e=>{if(e.target===room&&e.propertyName==='
 function hint(){if(!viewer.open&&!panel.open&&!$('.lifted')&&!$('#concert').open)room.classList.add('glint')}
 setTimeout(hint,7300);setInterval(hint,30000);
 room.addEventListener('animationend',e=>{if(e.animationName==='glint')room.classList.remove('glint')});
+
+// The exhibition uses the same photographs and artwork collection as the desk.
+const hall=el('dialog',body,'museum');
+hall.ariaLabel='坐标之内 · 私人画展';
+const foyer=el('header',hall);
+el('span',foyer,'','坐标之内　 /　 YXL');
+button(foyer,'回到书桌',()=>hall.close());
+const stageWall=el('section',hall);
+const steps=el('footer',hall);
+let unfinished=null;
+let introTimer,stopArt=()=>{},lastPrint=read('print130',null);
+const stub=el('span',bear,'admit','0130');
+stub.hidden=!lastPrint;
+stub.addEventListener('pointerdown',e=>e.stopPropagation());
+stub.onclick=e=>{e.stopPropagation();if(lastPrint){hall.showModal();receipt(lastPrint)}};
+hall.onclose=()=>{
+ clearTimeout(introTimer);stopArt();body.classList.remove('opening130');
+ hall.className='museum';stageWall.replaceChildren();steps.replaceChildren()
+};
+function opening(){
+ panel.close();hall.showModal();
+ body.classList.add('opening130');
+ $('.bulbs').querySelectorAll('i').forEach((n,i)=>n.style.setProperty('--shine',i*55+'ms'));
+ hall.className='museum entry';
+ const intro=el('div',stageWall,'intro130');
+ el('small',intro,'','YXL    /    0130');
+ el('h1',intro,'','坐标之内');
+ el('p',intro,'','正在加载第 130 天的记忆……');
+ const enter=()=>{clearTimeout(introTimer);if(hall.open)roomArt(0)};
+ button(steps,'进入展厅  →',enter);
+ if(lastPrint)button(steps,'上次的收藏',()=>{clearTimeout(introTimer);receipt(lastPrint)});
+ if(unfinished)button(steps,'继续画画',()=>{clearTimeout(introTimer);paint130()});
+ if(!lastPrint&&!unfinished)introTimer=setTimeout(enter,still.matches?500:3100)
+}
+function clearHall(name){
+ stopArt();stopArt=()=>{};body.classList.remove('opening130');
+ hall.className='museum '+name;stageWall.replaceChildren();steps.replaceChildren();stageWall.scrollTop=0;
+}
+function roomArt(i){
+ clearHall(['ice130','rain130','night130'][i]);
+ const mount=el('div',stageWall,'mount130');
+ const art=el('img',mount);art.src=cards[i][2];art.alt=cards[i][0];art.draggable=false;
+ const label=el('div',stageWall,'label130');
+ el('small',label,'','0'+(i+1)+'    /    04');
+ el('h2',label,'',['把眼泪冻住','太阳雨','陈盐粥 & 蒸鱼'][i]);
+ el('p',label,'',cards[i][1]);
+ const trigger=button(label,['轻触雪糕，让这里下雪','划开雨幕，让阳光照进来','轻触照片，点亮聚光灯'][i],()=>effect(.5,.5));
+ if(i)button(steps,'←  上一幅',()=>roomArt(i-1));
+ button(steps,i===2?'最后一幅  →':'下一幅  →',()=>i===2?paint130():roomArt(i+1));
+ const fx=el('canvas',mount);fx.ariaHidden='true';
+ const ctx=fx.getContext('2d');let raf,until=0,lit=false,last=0;
+ const points=[],drops=Array.from({length:95},()=>({x:Math.random(),y:Math.random(),v:.38+Math.random()*.45}));
+ function effect(x,y){
+  if(i===2){
+   lit=!lit;hall.classList.toggle('lit',lit);
+   trigger.textContent=lit?'轻触照片，收起灯光':'轻触照片，点亮聚光灯';return
+  }
+  const now=performance.now();until=now+5000;
+  if(!i)for(let n=0;n<46;n++){
+   const a=Math.random()*Math.PI*2,v=30+Math.random()*140;
+   points.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,born:now})
+  }
+  else points.push({x,y,born:now});
+  if(points.length>240)points.splice(0,points.length-240);
+  hall.classList.add('lit');if(!raf)render(now)
+ }
+ function render(now){
+  raf=0;if(!hall.open)return;
+  const w=fx.clientWidth,h=fx.clientHeight;
+  if(!w||!h){raf=requestAnimationFrame(render);return}
+  if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h}
+  ctx.clearRect(0,0,w,h);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(i===1||until>now){
+   ctx.fillStyle=i?'#456c8638':'#fff';if(i)ctx.fillRect(0,0,w,h);
+   for(const d of drops){
+    if(!still.matches)d.y=(d.y+dt*d.v*(i?1.8:.32))%1;
+    ctx.beginPath();const x=d.x*w,y=d.y*h;
+    if(i){ctx.strokeStyle='#effaff88';ctx.moveTo(x,y);ctx.lineTo(x-3,y+18*d.v);ctx.stroke()}
+    else{ctx.arc(x,y,d.v*2,0,Math.PI*2);ctx.fill()}
+   }
+  }
+  ctx.save();
+  for(const p of points){
+   const t=(now-p.born)/1000;
+   if(t>2.5)continue;
+   ctx.globalAlpha=Math.min(1,2.5-t);
+   if(i){ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(p.x*w,p.y*h,46,0,Math.PI*2);ctx.fill()}
+   else{ctx.fillStyle='white';ctx.font='14px serif';ctx.fillText('✧',p.x*w+p.vx*t,p.y*h+p.vy*t+120*t*t)}
+  }
+  ctx.restore();
+  if(now>until)hall.classList.remove('lit');
+  if((i===1&&!still.matches)||now<until)raf=requestAnimationFrame(render)
+ }
+ function touch(e){
+  const r=fx.getBoundingClientRect();effect((e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height)
+ }
+ fx.onpointerdown=e=>{fx.setPointerCapture(e.pointerId);touch(e)};
+ fx.onpointermove=e=>{if(i===1&&e.buttons)touch(e)};
+ if(i===1)render(performance.now());
+ stopArt=()=>cancelAnimationFrame(raf)
+}
+function paint130(){
+ clearHall('paint130');
+ const desk=el('div',stageWall,'easel');
+ el('small',desk,'','04    /    04');
+ el('h2',desk,'','最后一笔，留给你');
+ el('p',desk,'','这幅画还没有完成。想了很久，还是觉得，应该把最后一笔留给你。');
+ const sheet=el('canvas',desk);sheet.width=800;sheet.height=900;sheet.ariaLabel='在这里画画';
+ const c=sheet.getContext('2d'),strokes=unfinished?.strokes||[];
+ function redraw(){
+  c.fillStyle='#fffaeb';c.fillRect(0,0,800,900);
+  c.lineCap=c.lineJoin='round';
+  for(const stroke of strokes){
+   c.lineWidth=stroke.width;c.strokeStyle=stroke.ink;c.beginPath();
+   for(const [x,y] of stroke.points)c.lineTo(x,y);
+   c.stroke()
+  }
+ }
+ redraw();
+ const tools=el('div',desk,'paints');
+ let ink='#30202a',current;
+ for(const [name,color] of [['墨','#30202a'],['珊瑚','#d96148'],['金','#e4a02d'],['绿','#347563'],['蓝','#4265ab'],['粉','#df86a0']]){
+  const dot=button(tools,'',()=>{ink=color;tools.querySelectorAll('[aria-pressed]').forEach(d=>d.ariaPressed=String(d===dot))});
+  dot.style.background=color;dot.ariaLabel=name;dot.ariaPressed=String(color===ink)
+ }
+ button(tools,'撤销',()=>{strokes.pop();redraw()});
+ const size=el('input',desk);size.type='range';size.min=2;size.max=44;size.value=9;size.ariaLabel='笔触粗细';
+ const sign=el('input',desk);sign.placeholder='在这里署名';sign.maxLength=18;sign.ariaLabel='画家署名';sign.value=unfinished?.name||'';
+ stopArt=()=>{unfinished=strokes.length||sign.value?{strokes,name:sign.value}:null};
+ const warning=el('div',desk,'warning');warning.role='status';
+ function point(e){
+  const r=sheet.getBoundingClientRect();return [(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*900/r.height]
+ }
+ sheet.onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  sheet.setPointerCapture(e.pointerId);const [x,y]=point(e);
+  current={ink,width:Number(size.value),points:[[x,y],[x+.01,y]]};strokes.push(current);redraw()
+ };
+ sheet.onpointermove=e=>{
+  if(!current||!sheet.hasPointerCapture(e.pointerId))return;
+  const a=current.points.at(-1),b=point(e);current.points.push(b);
+  c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
+ };
+ sheet.onlostpointercapture=()=>current=null;
+ button(steps,'←  上一幅',()=>roomArt(2));
+ button(steps,'完成并装裱',()=>{
+  const artist=sign.value.trim();
+  if(!strokes.length||!artist){warning.textContent='请画下几笔，再签上你的名字。';return}
+  redraw();c.font='italic 34px serif';c.textAlign='right';c.fillStyle='#482e24';c.fillText(artist,762,858,490);
+  const record={artist,date:new Date().toLocaleDateString('zh-CN'),image:sheet.toDataURL('image/jpeg',.93)};
+  lastPrint=record;stub.hidden=false;store('print130',record);
+  placements.frame=record.image;store('art',placements);works.unshift(record.image);store('works',works);
+  stopArt=()=>{};unfinished=null;showArt();receipt(record)
+ })
+}
+function receipt(record){
+ clearHall('receipt130');
+ const cert=el('canvas',stageWall);cert.width=1080;cert.height=1480;cert.ariaLabel='坐标之内 · 私人收藏证书';
+ const c=cert.getContext('2d');c.fillStyle='#fff5dc';c.fillRect(0,0,1080,1480);
+ c.strokeStyle='#a9743e';c.lineWidth=3;c.strokeRect(35,35,1010,1410);c.strokeRect(44,44,992,1392);
+ c.textAlign='center';c.fillStyle='#472c24';
+ function write(s,y,size){c.font=size+'px serif';c.fillText(s,540,y,890)}
+ write('坐 标 之 内     /     私 人 收 藏',135,34);write('作品收藏证书',242,70);
+ c.fillStyle='#a26a35';write('YXL     ·     No. 0130',312,34);
+ c.fillStyle='#472c24';write('创作人　'+record.artist,1235,41);write(record.date,1310,30);
+ write('这间房间，收藏了你的最后一笔。',1380,30);
+ const img=new Image();
+ img.onload=()=>{
+  c.drawImage(img,188,365,704,792);c.strokeRect(188,365,704,792);
+  if(!cert.isConnected)return;
+  const save=el('a',steps,'','保存证书 ↓');save.href=cert.toDataURL();save.download='坐标之内-0130.png';
+  button(steps,'回去看画',()=>hall.close())
+ };
+ img.src=record.image
+}
 })();
