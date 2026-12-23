@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="arriving">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -32,6 +32,10 @@
     @keyframes lampIn{from{opacity:.08}to{opacity:1}}
     @keyframes dustRise{from{opacity:.1;transform:translate(-5px,14px)}to{opacity:.7;transform:translate(8px,-20px)}}
     @media(prefers-reduced-motion:reduce){#arrival *,#arrival:before,#arrival .festoon circle,#arrival .arrivalMail *{animation:none!important}html.revealing #arrival{transition:none}}
+    .arriving body>:not(#arrival){visibility:hidden!important;pointer-events:none!important}
+    #arrival.waiting i{display:none}
+    #arrival time{margin-top:14px;font:500 clamp(16px,4.5vw,22px) system-ui;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+    #arrival time:empty{display:none}
   </style>
   <script>
     (()=>{
@@ -39,7 +43,11 @@
       root.classList.add('arriving');
       let start,loaded=0;
       const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      let loadedEnough=false;
+      document.addEventListener('letter-unlocked',()=>{if(loadedEnough)reveal()},{once:true});
       function reveal(){
+        loadedEnough=true;
+        if(!document.body?.classList.contains('is-unlocked'))return;
         if(!root.classList.replace('arriving','revealing'))return;
         clearTimeout(limit);
         const intro=document.querySelector('.arrivalMail'),mail=document.getElementById('envelope');
@@ -80,7 +88,7 @@
       <path d="M0 38 Q500 244 1000 38"/>
     </svg>
     <div class="arrivalMail" aria-hidden="true"><b></b><em>YXL</em></div>
-    <span>正在点亮书桌</span><i></i>
+    <span id="entryLabel">正在点亮书桌</span><time id="entryClock" role="timer"></time><i></i>
     <script>
       (()=>{
         const box=document.getElementById('arrival'),wire=box.querySelector('svg');
@@ -236,7 +244,7 @@
 
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=gate1"></script>
   <dialog id="viewer" aria-label="查看桌上物品">
     <button class="dismiss" aria-label="放回原位">×</button>
     <div class="display"><div class="album" aria-label="雪景相册">

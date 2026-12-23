@@ -300,6 +300,11 @@ const CONFIG = {
     if (diff > 0) {
       const display = $("lockCountdown");
       const next = formatCountdown(diff);
+      if ($("entryClock") && $("entryClock").textContent !== next) {
+        $("arrival").classList.add("waiting");
+        $("entryLabel").textContent = "平安夜 "+pad(deadline.getHours())+":"+pad(deadline.getMinutes())+" 开启";
+        $("entryClock").textContent = next;
+      }
       if (next !== display.textContent) {
         display.textContent = next;
         model?.querySelectorAll(".lock-countdown strong").forEach(el => el.textContent = next);
@@ -316,6 +321,12 @@ const CONFIG = {
     content.tabIndex = 0;
     body.classList.remove("is-locked","soon");
     body.classList.add("is-unlocked");
+    if ($("entryClock")) {
+      $("entryClock").textContent = "";
+      $("entryLabel").textContent = "正在点亮书桌";
+      $("arrival").classList.remove("waiting");
+    }
+    document.dispatchEvent(new Event("letter-unlocked"));
     if (model) makeSheet();
     if (opened) {
       body.classList.add("reveal");
@@ -344,6 +355,7 @@ const CONFIG = {
   }
   applyCopyProtection();
   $("lockTime").textContent = `可查看时间：${formatUnlockTime(deadline)}`;
+  window.addEventListener("pageshow",tick);
   timer = setInterval(tick, 250);
   tick();
   document.addEventListener("visibilitychange",() => { if (!document.hidden) tick(); });
