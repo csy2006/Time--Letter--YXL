@@ -20,7 +20,7 @@ const CONFIG = {
 
   // month 用 1~12（1 = 一月），hour 用 0~23
   unlock: {
-    year: 2025,   // 一次性解锁，跨年后保持开放
+    year: 2026,   // 一次性解锁，跨年后保持开放
     month: 12,
     day: 24,
     hour: 23,
